@@ -37,3 +37,8 @@ Based on PR #7. From backend, python -m pytest -q -p no:cacheprovider passed 88 
 
 Branch feature/private-export, implementation 0bc1954. PR pending at handoff.
 Based on PR #8. From backend, python -m pytest -q -p no:cacheprovider passed 90 cases with 5 warnings. Six downloads passed in Chromium using synthetic books. See docs/screenshots/downloads-*.png. Claude should review private archive scope, decimal arithmetic and CSV treatment. Louis should confirm retention and legal copy. Tax mappings still need independent validation.
+
+## Bound AI extraction attempts per user and UTC day
+
+Branch feature/extraction-budget, implementation bbeba61. PR pending at handoff.
+Based on PR #9. From backend, python -m pytest -q -p no:cacheprovider passed 92 cases with 5 warnings. Alembic upgrade and check passed. Claude should review pre-call reservation and per-user scope. Louis must approve a positive quota before enabling live AI. The default is manual review only.
