@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./suma.db"
     upload_dir: str = "./uploads"
     tax_set_aside_pct: float = 0.25
-    # Extractions at or above this confidence auto-post; below, they wait for review.
+    # Lower confidence suppresses category suggestions. All captures require review.
     confidence_gate: float = 0.85
 
 

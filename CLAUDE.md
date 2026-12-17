@@ -28,8 +28,7 @@ frontend/  vanilla-JS PWA, no build step, served by FastAPI static mount
    `journal_lines`, ever. Corrections = reversing entry + new entry
    (`void_transaction`). This is the audit trail.
 3. **Cash-basis accounting.** Money is recognized when it moves.
-4. **Confidence gate.** AI extractions below `settings.confidence_gate` (0.85)
-   go to needs_review. Never silently guess on someone's money.
+4. **Confirmation gate.** Every capture enters review. Confidence below the configured threshold suppresses the suggested category. The user must choose direction before posting.
 5. **The AI categorizes and explains; it never gives tax advice.** The system
    prompt in categorize.py forbids opining on deductibility. Keep it that way —
    this is a liability line, not a style choice.

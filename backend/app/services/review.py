@@ -1,7 +1,7 @@
 """
 Needs-review queue service.
 
-Receipts whose AI extraction fell below the confidence gate wait here until
+All captures wait here until
 the user confirms, edits, or rejects them — the human half of invariant #4
 (never silently guess on someone's money).
 
@@ -54,6 +54,8 @@ def receipt_draft(receipt: Receipt) -> dict:
             draft[key] = ""
     if draft["date"] is not None and not isinstance(draft["date"], str):
         draft["date"] = None
+    draft["kind"] = data.get("kind") if data.get("kind") in ("money_in","money_out") else None
+    draft["transcript"] = receipt.raw_text or ""
     return draft
 
 
@@ -84,18 +86,21 @@ def _claim(db: Session, user: User, receipt_id: int, status: ReceiptStatus) -> R
 def confirm_receipt(db: Session, user: User, receipt_id: int, *,
                     amount: Decimal, txn_date: date, category_account_id: int,
                     counterparty: str = "", is_business: bool = False,
-                    method: str = "cash") -> Transaction:
+                    kind: TxnKind, correct_direction: bool = False, method: str = "cash") -> Transaction:
     """User confirmed the (possibly edited) draft — post it for real.
 
-    Receipts are money going out; money coming in is entered manually.
+    A change to the suggested direction requires explicit acknowledgment.
     The status flip rides record_transaction's commit, so either the
     transaction and the status land together or neither does.
     """
     receipt = _claim(db, user, receipt_id, ReceiptStatus.posted)
     source = EntrySource.voice if receipt.source == "voice" else EntrySource.receipt
     try:
+        suggested = receipt_draft(receipt)["kind"]
+        if suggested and suggested != kind.value and not correct_direction:
+            raise ValueError("Confirm the direction correction")
         return ledger.record_transaction(
-            db, user, kind=TxnKind.money_out, txn_date=txn_date, amount=amount,
+            db, user, kind=kind, txn_date=txn_date, amount=amount,
             category_account_id=category_account_id, counterparty=counterparty,
             is_business=is_business, method=method, source=source, receipt=receipt,
         )

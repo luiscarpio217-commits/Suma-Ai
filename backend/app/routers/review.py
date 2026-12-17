@@ -37,7 +37,7 @@ def confirm(receipt_id: int, body: ReviewConfirm, db: Session = Depends(get_db),
             user: User = Depends(current_user)):
     try:
         return review_svc.confirm_receipt(
-            db, user, receipt_id, amount=body.amount, txn_date=body.txn_date,
+            db, user, receipt_id, kind=body.kind, correct_direction=body.correct_direction, amount=body.amount, txn_date=body.txn_date,
             category_account_id=body.category_account_id,
             counterparty=body.counterparty, is_business=body.is_business,
             method=body.method,

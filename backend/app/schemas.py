@@ -1,3 +1,4 @@
+from typing import Literal
 from uuid import UUID
 from datetime import date, datetime
 from decimal import Decimal
@@ -60,8 +61,9 @@ class TxnOut(BaseModel):
 
 
 class TextCapture(BaseModel):
-    text: str
-    locale: str = "es"
+    text: str = Field(min_length=1, max_length=2000, pattern=r"\S")
+    locale: Literal["es", "en"] = "es"
+    source: Literal["text", "voice"] = "text"
 
 
 class ExtractionOut(BaseModel):
@@ -73,12 +75,16 @@ class ExtractionOut(BaseModel):
     is_business: bool
     confidence: float
     note: str
+    kind: TxnKind | None = None
+    transcript: str = ""
     auto_posted: bool
     transaction_id: int | None = None
 
 
 class ReviewDraft(BaseModel):
     """What the AI thinks the receipt says — editable, never auto-posted."""
+    kind: TxnKind | None = None
+    transcript: str = ""
     merchant: str = ""
     amount: float = 0.0
     date: str | None = None
@@ -97,7 +103,8 @@ class ReviewItemOut(BaseModel):
 
 
 class ReviewConfirm(BaseModel):
-    """Final values the user confirmed. Receipts post as money out."""
+    kind: TxnKind
+    correct_direction: bool = Field(default=False, strict=True)
     amount: Decimal = Field(gt=0)
     txn_date: date
     category_account_id: int

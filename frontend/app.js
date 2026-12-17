@@ -210,12 +210,12 @@ async function refreshReview() {
         <button class="btn btn-main review-open"></button>
       </div>`;
     const cat = categories.find((c) => c.code === r.draft.category_code);
-    const readable = r.draft.amount > 0 || r.draft.merchant;
+    const readable = r.draft.amount > 0 || r.draft.merchant || r.draft.transcript;
     li.querySelector(".review-who").textContent = readable
-      ? r.draft.merchant || (cat ? catName(cat) : "")
+      ? r.draft.merchant || r.draft.transcript || (cat ? catName(cat) : "")
       : strings.review_unreadable;
     li.querySelector(".review-amt").textContent =
-      r.draft.amount > 0 ? `−${fmt(r.draft.amount)}` : "";
+      r.draft.amount > 0 ? fmt(r.draft.amount) : "";
     li.querySelector(".review-note").textContent = r.draft.note || "";
     const open = li.querySelector(".review-open");
     open.textContent = strings.review_open;
@@ -253,17 +253,40 @@ async function loadReviewThumb(id, img) {
 }
 
 function openReviewSheet(r) {
-  openSheet("money_out");                 // resets the form, expense categories
-  sheetTarget = { review: r.receipt_id }; // after openSheet, which clears it
-  showMoneyOutNote("review_out_hint", true);
+  openSheet(null);
+  sheetTarget = { review: r.receipt_id, draft: r.draft };
+  $("#sheetTitle").textContent = strings.review_title;
+  $("#reviewDirection").hidden = false;
+  $("#direction").required = true;
+  $("#categorySelect").disabled = true;
+  $("#btnSave").disabled = true;
+  const suggestion = r.draft.kind === "money_in" ? strings.add_money_in :
+    r.draft.kind === "money_out" ? strings.add_money_out : strings.direction_pick;
+  showSheetNote(suggestion, r.draft.transcript || r.draft.merchant || strings.direction, true);
   const f = $("#txnForm");
   if (r.draft.amount > 0) f.amount.value = r.draft.amount;
   if (r.draft.merchant) f.counterparty.value = r.draft.merchant;
   if (r.draft.date) f.txn_date.value = r.draft.date;
   f.is_business.checked = !!r.draft.is_business;
-  const match = categories.find((c) => c.code === r.draft.category_code);
-  if (match) f.category_account_id.value = match.id;
 }
+
+$("#direction").onchange = () => {
+  const draft = sheetTarget.draft;
+  txnKind = $("#direction").value;
+  const changed = Boolean(txnKind && draft.kind && draft.kind !== txnKind);
+  $("#correctionLabel").hidden = !changed;
+  $("#correctDirection").required = changed;
+  $("#correctDirection").checked = false;
+  $("#btnSave").disabled = !txnKind;
+  $("#categorySelect").disabled = !txnKind;
+  $("#btnSave").textContent = txnKind === "money_in" ? strings.review_confirm_in :
+    txnKind === "money_out" ? strings.review_confirm_out : strings.save;
+  fillCategorySelect(txnKind);
+  const match = categories.find(c => c.code === draft.category_code);
+  if (match && !changed && match.type === (txnKind === "money_in" ? "income" : "expense")) {
+    $("#categorySelect").value = match.id;
+  }
+};
 
 /* Fixing a saved entry: the sheet opens with its values. The direction
    (money in / out) stays as it was; saving sends the fix, and the
@@ -290,15 +313,6 @@ function showSheetNote(lead, text, canDiscard) {
   $("#sheetNote").hidden = false;
 }
 
-/* Confirming an AI draft can only record money going out, so say so in
-   the sheet itself — a photographed check must not slip in as spending. */
-function showMoneyOutNote(hintKey, canDiscard) {
-  showSheetNote(strings.review_out_lead,
-    fillIn(strings[hintKey], { money_in: strings.add_money_in, cancel: strings.cancel }),
-    canDiscard);
-  $("#btnSave").textContent = strings.review_confirm_out;
-}
-
 const fillIn = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m);
 
 $("#btnSheetDiscard").onclick = async () => {
@@ -316,7 +330,7 @@ function fillCategorySelect(kind) {
   const sel = $("#categorySelect");
   sel.innerHTML = "";
   sel.setCustomValidity("");
-  if (kind === "money_out") {
+  if (kind !== "money_in" || sheetTarget?.review != null) {
     // No default here: a hurried save would be filed under whatever came
     // first, and that lands in the tax export. The select is required, so
     // this empty choice blocks saving until a real one is picked.
@@ -336,6 +350,10 @@ function fillCategorySelect(kind) {
 /* ---------- add-transaction sheet ---------- */
 function openSheet(kind) {
   submissionId = crypto.randomUUID();
+  $("#reviewDirection").hidden = true;
+  $("#direction").required = $("#correctDirection").required = false;
+  $("#correctionLabel").hidden = true;
+  $("#categorySelect").disabled = $("#btnSave").disabled = false;
   txnKind = kind;
   sheetTarget = null;  // a new entry unless the caller says otherwise
   $("#sheetTitle").textContent =
@@ -377,7 +395,7 @@ $("#txnForm").addEventListener("submit", async (e) => {
       // Confirming a captured receipt: post it and clear it from the queue.
       await api(`/api/review/${sheetTarget.review}/confirm`, {
         method: "POST",
-        body: JSON.stringify(values),
+        body: JSON.stringify({ ...values, kind: txnKind, correct_direction: $("#correctDirection").checked }),
       });
     } else if (sheetTarget?.edit != null) {
       await api(`/api/transactions/${sheetTarget.edit}/correct`, {
@@ -412,34 +430,45 @@ function setStatus(text, isError = false) {
   $("#quickStatus").classList.toggle("is-error", isError);
 }
 
+let captureSource = "text";
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+$("#dictate").hidden = !Recognition;
+$("#dictate").onclick = () => {
+  if (!Recognition || !confirm(strings.voice_notice)) return;
+  const recognition = new Recognition();
+  recognition.lang = locale === "es" ? "es-US" : "en-US";
+  recognition.onresult = e => {
+    $("#quickText").value = e.results[0][0].transcript;
+    captureSource = "voice";
+    setStatus(strings.captured_review);
+  };
+  recognition.onerror = () => setStatus(strings.voice_error, true);
+  recognition.onend = () => $("#dictate").disabled = false;
+  $("#dictate").disabled = true;
+  recognition.start();
+};
+$("#quickText").oninput = () => captureSource = "text";
+
 $("#quickForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const input = $("#quickText");
-  if (!input.value.trim()) return;
+  if (!input.value.trim() || input.disabled) return;
+  input.disabled = true;
   setStatus("…");
   try {
     const r = await api("/api/capture/text", {
       method: "POST",
-      body: JSON.stringify({ text: input.value, locale }),
+      body: JSON.stringify({ text: input.value, locale, source: captureSource }),
     });
-    if (r.auto_posted) {
-      setStatus(`✓ ${strings.captured_auto} — ${r.note || ""}`);
-      input.value = "";
-      await refreshAll();
-    } else {
-      // Low confidence (or no API key): open the sheet pre-filled for review.
-      setStatus(strings.captured_review);
-      openSheet("money_out");
-      showMoneyOutNote("quick_out_hint", false);
-      const f = $("#txnForm");
-      if (r.amount > 0) f.amount.value = r.amount;
-      if (r.merchant) f.counterparty.value = r.merchant;
-      f.is_business.checked = r.is_business;
-      const match = categories.find(c => c.code === r.category_code);
-      if (match) f.category_account_id.value = match.id;
-    }
+    input.value = "";
+    captureSource = "text";
+    setStatus(strings.captured_review);
+    await refreshReview();
+    openReviewSheet({ receipt_id: r.receipt_id, draft: r });
   } catch {
     setStatus(strings.error, true);
+  } finally {
+    input.disabled = false;
   }
 });
 
@@ -489,16 +518,9 @@ $("#photoInput").addEventListener("change", async (e) => {
     const r = await api("/api/capture/photo", {
       method: "POST", body: form, headers: { "X-Suma": "1" },
     });
-    if (r.auto_posted) {
-      setStatus(`✓ ${strings.captured_auto} — ${r.note || ""}`);
-      await refreshAll();
-    } else {
-      // Unsure (or no AI key): straight to the confirm sheet. It also waits
-      // in the review list if the user closes the sheet.
-      setStatus(strings.captured_review);
-      await refreshReview();
-      openReviewSheet({ receipt_id: r.receipt_id, draft: r });
-    }
+    setStatus(strings.captured_review);
+    await refreshReview();
+    openReviewSheet({ receipt_id: r.receipt_id, draft: r });
   } catch (err) {
     alert(err.status === 413 || err.status === 415 ? strings.photo_unusable : strings.error);
   } finally {

@@ -10,6 +10,7 @@ from app.database import Base
 from app.models import Account, JournalLine, Receipt, Transaction, User
 from app.seed import seed
 from app.services import review
+from app.models import TxnKind
 
 
 def test_retry_and_new_purchase(client, db, user):
@@ -47,7 +48,7 @@ def test_stale_review_cannot_post_twice(tmp_path, action):
         db.commit()
         stale = other.get(Receipt, receipt.id)
         values = dict(
-            amount=Decimal("8.12"),
+            kind=TxnKind.money_out, amount=Decimal("8.12"),
             txn_date=date.today(),
             category_account_id=db.query(Account).filter_by(code="5009").one().id,
         )
