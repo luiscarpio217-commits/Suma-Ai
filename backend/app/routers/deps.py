@@ -26,5 +26,7 @@ def current_user(request: Request, db: Session = Depends(get_db)) -> User:
 def verified_user(db: Session = Depends(get_db), user: User = Depends(current_user)):
     from ..services.verify import verify
     if not verify(db, user)["ok"]:
+        import logging
+        logging.error("ledger_verification_failed")
         raise HTTPException(409, "Ledger verification failed")
     return user

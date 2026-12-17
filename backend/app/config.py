@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     anthropic_api_key: str = ""
+    production: bool = False
     beta_emails: str = ""
     public_url: str = ""
     smtp_host: str = ""

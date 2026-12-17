@@ -13,6 +13,7 @@ If ANTHROPIC_API_KEY is unset, extraction returns needs_review with an empty
 draft — the app still works fully manually.
 """
 import base64
+import logging
 import json
 import mimetypes
 from pathlib import Path
@@ -82,6 +83,7 @@ def extract_from_receipt(file_path: str, accounts, locale: str = "es") -> dict:
         parsed["ok"] = True
         return {**empty, **parsed}
     except Exception:
+        logging.error("extraction_unavailable")
         return empty
 
 
@@ -115,4 +117,5 @@ def extract_from_text(transcript: str, accounts, locale: str = "es") -> dict:
         parsed["ok"] = True
         return {**empty, **parsed}
     except Exception:
+        logging.error("extraction_unavailable")
         return empty
