@@ -96,5 +96,9 @@
   "sales_tax": "Impuesto sobre ventas incluido en el total",
   "sales_included": "Incluye {amount} de impuesto sobre ventas",
   "sales_separate": "Se excluyeron {amount} de impuesto sobre ventas de «Entró» y «Le queda».",
-  "sales_invalid": "El impuesto debe ser menor que el total recibido. Marque «Del negocio»."
+  "sales_invalid": "El impuesto debe ser menor que el total recibido. Marque «Del negocio».",
+  "close_details": "Cerrar",
+  "detail_hint": "Movimientos del mes sin el impuesto sobre ventas cobrado.",
+  "detail_empty": "No hay movimientos para este total.",
+  "vehicle": "Vehículo"
 }

@@ -146,16 +146,20 @@ def void_transaction(db: Session, user: User, txn_id: int, *,
     return txn
 
 
-def month_summary(db: Session, user: User, year: int, month: int) -> dict:
-    """The four numbers on the dashboard:
-    came in / went out / what's left / set aside for taxes."""
+def monthly_postings(db: Session, user: User, year: int, month: int):
     month_start = date(year, month, 1)
     month_end = date(year + 1, 1, 1) if month == 12 else date(year, month + 1, 1)
-    q = (db.query(Transaction)
+    return (db.query(Transaction)
            .filter(Transaction.user_id == user.id,
                    Transaction.status == TxnStatus.posted,
                    Transaction.txn_date >= month_start,
                    Transaction.txn_date < month_end))
+
+
+def month_summary(db: Session, user: User, year: int, month: int) -> dict:
+    """The four numbers on the dashboard:
+    came in / went out / what's left / set aside for taxes."""
+    q = monthly_postings(db, user, year, month)
     money_in = Decimal("0")
     money_out = Decimal("0")
     collected = Decimal("0")

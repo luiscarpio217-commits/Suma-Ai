@@ -53,6 +53,9 @@ async function api(path, opts = {}) {
 
 async function refreshDashboard() {
   const d = await api("/api/dashboard");
+  for (const [tile, kind, label] of [["in", "money_in", "in"], ["out", "money_out", "out"], ["left", null, "left"]]) {
+    $(".tile-" + tile).onclick = () => openDetails(d, kind, label);
+  }
   $("#numIn").textContent = fmt(d.money_in);
   $("#numIn").classList.toggle("positive", d.money_in > 0);
   $("#numOut").textContent = fmt(d.money_out);
@@ -135,7 +138,7 @@ async function refreshTxns() {
   }
 }
 
-const catName = (c) => (locale === "es" ? c.name_es : c.name_en);
+const catName = (c) => c.code === "5009" ? strings.vehicle : (locale === "es" ? c.name_es : c.name_en);
 
 const refreshAll = () => Promise.all(
   [refreshDashboard(), refreshTxns(), refreshReview(), refreshHistory(), refreshTaxCard()]);
@@ -672,3 +675,32 @@ $("#closeForm").onsubmit = async event => {
     password.value = "";
   }
 };
+
+async function openDetails(board, kind, label) {
+  try {
+    const rows = await api(`/api/dashboard/details?year=${board.year}&month=${board.month}`);
+    const list = $("#detailsList");
+    list.replaceChildren();
+    $("#detailsTitle").textContent = strings[label];
+    for (const row of rows) {
+      if (kind && row.kind !== kind) continue;
+      const category = categories.find(c => c.id === row.category_account_id);
+      const li = document.createElement("li");
+      li.className = "txn";
+      const text = document.createElement("div");
+      text.className = "txn-main";
+      text.textContent = row.counterparty || (category ? catName(category) : "");
+      const date = document.createElement("div");
+      date.className = "txn-meta";
+      date.textContent = localDate(row.txn_date).toLocaleDateString(locale === "es" ? "es-US" : "en-US");
+      text.appendChild(date);
+      const value = document.createElement("strong");
+      value.className = row.kind === "money_in" ? "positive" : "";
+      value.textContent = fmt(row.contribution);
+      li.append(text, value);
+      list.appendChild(li);
+    }
+    $("#detailsHint").textContent = list.children.length ? strings.detail_hint : strings.detail_empty;
+    $("#monthDetails").showModal();
+  } catch { alert(strings.error); }
+}

@@ -22,7 +22,7 @@ DEFAULT_ACCOUNTS = [
 
     # ---- Business money out (Schedule C mapped) ----
     ("5008", "Advertising", "Publicidad", AccountType.expense, True, "8"),
-    ("5009", "Car & truck", "Carro y camioneta", AccountType.expense, True, "9"),
+    ("5009", "Car & truck", "Vehículo", AccountType.expense, True, "9"),
     ("5010", "Commissions & fees", "Comisiones y cuotas", AccountType.expense, True, "10"),
     ("5011", "Contract labor", "Trabajadores por contrato", AccountType.expense, True, "11"),
     ("5015", "Insurance", "Seguro", AccountType.expense, True, "15"),

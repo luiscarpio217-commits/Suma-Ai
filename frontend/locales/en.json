@@ -96,5 +96,9 @@
   "sales_tax": "Sales tax collected within the total",
   "sales_included": "Includes {amount} in sales tax",
   "sales_separate": "Money in and money left exclude {amount} of sales tax collected.",
-  "sales_invalid": "Sales tax must be less than the total received. Select Business."
+  "sales_invalid": "Sales tax must be less than the total received. Select Business.",
+  "close_details": "Close",
+  "detail_hint": "Monthly entries exclude collected sales tax.",
+  "detail_empty": "No entries for this total.",
+  "vehicle": "Car & truck"
 }
