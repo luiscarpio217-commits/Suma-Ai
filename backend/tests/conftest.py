@@ -35,10 +35,11 @@ def client(db, user):
     Not used as a context manager, so the startup hook never touches suma.db."""
     from fastapi.testclient import TestClient
 
-    from app.config import settings
+    from app.routers.deps import current_user
     from app.database import get_db
     from app.main import app
 
     app.dependency_overrides[get_db] = lambda: db
-    yield TestClient(app, headers={"X-API-Key": settings.suma_api_key})
+    app.dependency_overrides[current_user] = lambda: user
+    yield TestClient(app, headers={"X-Suma": "1"})
     app.dependency_overrides.clear()

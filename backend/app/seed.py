@@ -54,6 +54,12 @@ def seed(db: Session) -> User:
         user = User(name="Default", locale="es", mode="both")
         db.add(user)
         db.flush()
+    seed_accounts(db, user)
+    db.commit()
+    return user
+
+
+def seed_accounts(db: Session, user: User):
     existing = {a.code for a in db.query(Account).filter_by(user_id=user.id)}
     for code, en, es, typ, biz, line in DEFAULT_ACCOUNTS:
         if code not in existing:
@@ -61,5 +67,3 @@ def seed(db: Session) -> User:
                 user_id=user.id, code=code, name_en=en, name_es=es,
                 type=typ, is_business=biz, schedule_c_line=line,
             ))
-    db.commit()
-    return user

@@ -6,8 +6,14 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    suma_api_key: str = "change-me-local-dev-key"
     anthropic_api_key: str = ""
+    beta_emails: str = ""
+    public_url: str = ""
+    smtp_host: str = ""
+    smtp_port: int = 465
+    smtp_user: str = ""
+    smtp_password: str = ""
+    mail_from: str = ""
     database_url: str = "sqlite:///./suma.db"
     upload_dir: str = "./uploads"
     tax_set_aside_pct: float = 0.25

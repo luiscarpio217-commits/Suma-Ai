@@ -29,3 +29,23 @@ FastAPI · SQLAlchemy 2 · SQLite→Postgres · vanilla-JS PWA (no build step) �
 Claude (Sonnet) for extraction.
 
 See **CLAUDE.md** for architecture, invariants, and the roadmap.
+
+## Private beta access
+
+Use SQLite 3.35+ and a single HTTPS origin. Set BETA_EMAILS to the approved
+comma-separated addresses. Configure PUBLIC_URL with the canonical HTTPS
+origin and the SMTP_HOST, SMTP_PORT (implicit TLS), SMTP_USER, SMTP_PASSWORD
+and MAIL_FROM variables in the private runtime. Never commit credentials.
+Keep proxy request bodies and authorization cookies out of logs. Configure
+trusted proxy addresses carefully for client IP throttling.
+
+Invited users enter their email and choose the invitation button. New accounts
+and password resets use the same single-use 15-minute email challenge. Changing
+a password invalidates existing sessions. The invitation list controls new
+registrations only. Existing accounts retain access. Legacy books have no
+login and require a separately reviewed ownership migration.
+
+Test delivery with an authorized mailbox before onboarding. Mail is sent as
+a background task without a durable retry queue. Unconfigured mail logs a
+generic failure and cannot complete registration. Review the audit blockers
+before accepting any real financial data.

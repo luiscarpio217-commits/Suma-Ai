@@ -23,11 +23,32 @@ def target(tmp_path):
     return engine, cfg
 
 
+def legacy(engine):
+    from alembic.script import ScriptDirectory
+    from alembic.migration import MigrationContext
+    from alembic.operations import Operations
+
+    script = ScriptDirectory.from_config(Config("alembic.ini"))
+    with engine.begin() as connection:
+        script.get_revision("0001").module._create(
+            Operations(MigrationContext.configure(connection))
+        )
+
+
 def snapshot(engine):
     with engine.connect() as conn:
         return {
             t.name: conn.execute(sa.select(t).order_by(t.c.id)).all()
             for t in Base.metadata.sorted_tables
+            if t.name
+            in {
+                "users",
+                "accounts",
+                "receipts",
+                "journal_lines",
+                "journal_entries",
+                "transactions",
+            }
         }
 
 
@@ -46,7 +67,7 @@ def test_fresh_and_repeat(target):
 
 def test_preserve_populated_database(target):
     engine, cfg = target
-    Base.metadata.create_all(engine)
+    legacy(engine)
     with Session(engine) as db:
         user = seed(db)
         receipt = Receipt(user_id=user.id, file_path="synthetic.jpg")
@@ -84,7 +105,7 @@ def test_preserve_populated_database(target):
 def test_refuse_schema_drift(target, ddl):
     engine, cfg = target
     if not ddl.startswith("CREATE"):
-        Base.metadata.create_all(engine)
+        legacy(engine)
     with engine.begin() as conn:
         conn.exec_driver_sql(ddl)
     with pytest.raises(RuntimeError, match="schema"):
@@ -104,7 +125,7 @@ def test_startup_requires_migration(target):
 
 def test_reject_orphan_without_stamping(target):
     engine, cfg = target
-    Base.metadata.create_all(engine)
+    legacy(engine)
     with engine.begin() as conn:
         conn.execute(sa.insert(Receipt).values(user_id=987, file_path="missing.jpg"))
     before = snapshot(engine)

@@ -51,5 +51,20 @@
   "void": "Deshacer",
   "voided": "Deshecho",
   "saved": "Guardado",
-  "error": "Algo salió mal. Inténtelo otra vez."
+  "error": "Algo salió mal. Inténtelo otra vez.",
+  "welcome": "Entre a Suma",
+  "mail_label": "Correo electrónico",
+  "password_label": "Contraseña",
+  "login": "Entrar",
+  "logout": "Salir",
+  "link": "Crear cuenta con invitación",
+  "forgot": "¿Olvidó su contraseña?",
+  "set_password": "Elija una contraseña",
+  "pw_hint": "Use al menos 12 caracteres.",
+  "mail_intro": "Abra este enlace en los próximos 15 minutos para elegir su contraseña de Suma. Si no lo solicitó, ignore este mensaje.",
+  "link_sent": "Si su correo tiene acceso, recibirá un enlace válido por 15 minutos. Revise también el correo no deseado.",
+  "login_error": "Revise su correo y contraseña o solicite otro enlace.",
+  "wait": "Inténtelo de nuevo en 15 minutos.",
+  "password_save": "Guardar y entrar",
+  "back_login": "Volver al inicio"
 }

@@ -11,9 +11,9 @@ from ..database import get_db
 from ..models import Receipt, User
 from ..schemas import ReviewConfirm, ReviewDraft, ReviewItemOut, TxnOut
 from ..services import review as review_svc
-from .deps import current_user, require_key
+from .deps import current_user
 
-router = APIRouter(prefix="/api/review", dependencies=[Depends(require_key)])
+router = APIRouter(prefix="/api/review", dependencies=[Depends(current_user)])
 
 
 def _item(receipt: Receipt) -> ReviewItemOut:

@@ -9,9 +9,9 @@ from ..schemas import DashboardOut, TaxCardOut
 from ..services import history as history_svc
 from ..services import ledger
 from ..services import tax_card as tax_card_svc
-from .deps import current_user, require_key
+from .deps import current_user
 
-router = APIRouter(prefix="/api", dependencies=[Depends(require_key)])
+router = APIRouter(prefix="/api", dependencies=[Depends(current_user)])
 
 
 @router.get("/dashboard", response_model=DashboardOut)

@@ -157,3 +157,31 @@ class Receipt(Base):
     confidence: Mapped[float] = mapped_column(Float, default=0.0)
     status: Mapped[ReceiptStatus] = mapped_column(Enum(ReceiptStatus), default=ReceiptStatus.needs_review)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Identity(Base):
+    __tablename__ = "identities"
+    email: Mapped[str] = mapped_column(String(320), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), unique=True)
+    password_hash: Mapped[str] = mapped_column(Text)
+
+
+class LoginSession(Base):
+    __tablename__ = "login_sessions"
+    digest: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    expires: Mapped[int] = mapped_column(Integer)
+
+
+class AccessLink(Base):
+    __tablename__ = "access_links"
+    email: Mapped[str] = mapped_column(String(320), primary_key=True)
+    digest: Mapped[str] = mapped_column(String(64), unique=True)
+    expires: Mapped[int] = mapped_column(Integer)
+
+
+class AuthLimit(Base):
+    __tablename__ = "auth_limits"
+    bucket: Mapped[str] = mapped_column(String(64), primary_key=True)
+    count: Mapped[int] = mapped_column(Integer)
+    expires: Mapped[int] = mapped_column(Integer)

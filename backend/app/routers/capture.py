@@ -12,9 +12,9 @@ from ..database import get_db
 from ..models import (Account, EntrySource, Receipt, ReceiptStatus, TxnKind, User)
 from ..schemas import ExtractionOut, TextCapture
 from ..services import categorize, ledger
-from .deps import current_user, require_key
+from .deps import current_user
 
-router = APIRouter(prefix="/api/capture", dependencies=[Depends(require_key)])
+router = APIRouter(prefix="/api/capture", dependencies=[Depends(current_user)])
 
 MAX_PHOTO_BYTES = 10 * 1024 * 1024
 

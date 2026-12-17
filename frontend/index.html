@@ -20,6 +20,25 @@
     <button id="langToggle" class="lang" aria-label="Cambiar idioma / Switch language">EN</button>
   </header>
 
+  <section id="access" hidden aria-labelledby="accessTitle">
+    <h1 id="accessTitle" data-i18n="welcome"></h1>
+    <p data-i18n="tagline"></p>
+    <form id="signIn">
+      <label id="emailLabel"><span data-i18n="mail_label"></span>
+        <input id="email" type="email" autocomplete="username" maxlength="254" required />
+      </label>
+      <label><span data-i18n="password_label"></span>
+        <input id="password" type="password" minlength="12" maxlength="256" autocomplete="current-password" required />
+      </label>
+      <small id="passwordHint" data-i18n="pw_hint" hidden></small>
+      <button class="btn btn-main" id="login" data-i18n="login"></button>
+      <button type="button" class="account-link" data-i18n="forgot" id="forgot"></button>
+      <button type="button" class="btn btn-secondary" data-i18n="link" id="invite"></button>
+      <button type="button" class="account-link" data-i18n="back_login" id="backLogin" hidden></button>
+      <p id="authStatus" role="status"></p>
+    </form>
+  </section>
+  <div id="books" hidden>
   <main>
     <!-- Signature: the cuenta board. Four numbers, nothing else. -->
     <section class="cuenta" aria-label="Resumen del mes">
@@ -94,6 +113,7 @@
       <h2 data-i18n="history_title"></h2>
       <ul id="historyList" class="history-list"></ul>
     </section>
+    <button class="account-link" id="logout" data-i18n="logout"></button>
   </main>
 
   <!-- Bottom capture bar: the two things you ever do -->
@@ -101,6 +121,7 @@
     <button class="btn btn-main" id="btnIn" data-i18n="add_money_in"></button>
     <button class="btn btn-main" id="btnOut" data-i18n="add_money_out"></button>
   </nav>
+  </div>
 
   <!-- Add transaction sheet -->
   <dialog id="txnSheet" class="sheet">
