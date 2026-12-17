@@ -92,5 +92,9 @@
   "privacy_title": "Uso de sus datos",
   "privacy_records": "Guardamos su correo, datos de acceso protegidos, movimientos, fotos, textos y sugerencias para gestionar su cuenta y sus informes. Usamos una cookie de sesión y guardamos el idioma en su dispositivo.",
   "privacy_processing": "El proveedor de correo procesa los enlaces de acceso. Google Fonts recibe solicitudes de su navegador. Con la IA activa, enviamos fotos y textos a Anthropic para sugerir datos. El servicio de voz de su navegador puede procesar audio. Para evitar estos envíos de documentos y audio, use los botones de entrada o salida manual.",
-  "privacy_retention": "Conservamos el historial de correcciones y los registros descartados, incluidas sus fotos. Puede descargar sus datos y solicitar su eliminación al cerrar la cuenta. El cierre cancela el acceso. Los datos y las copias de seguridad permanecen hasta que se revise la solicitud. No se ha establecido un plazo de eliminación."
+  "privacy_retention": "Conservamos el historial de correcciones y los registros descartados, incluidas sus fotos. Puede descargar sus datos y solicitar su eliminación al cerrar la cuenta. El cierre cancela el acceso. Los datos y las copias de seguridad permanecen hasta que se revise la solicitud. No se ha establecido un plazo de eliminación.",
+  "sales_tax": "Impuesto sobre ventas incluido en el total",
+  "sales_included": "Incluye {amount} de impuesto sobre ventas",
+  "sales_separate": "Se excluyeron {amount} de impuesto sobre ventas de «Entró» y «Le queda».",
+  "sales_invalid": "El impuesto debe ser menor que el total recibido. Marque «Del negocio»."
 }

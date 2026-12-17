@@ -45,7 +45,8 @@ def create_transaction(
     body: TxnCreate, db: Session = Depends(get_db), user: User = Depends(current_user)
 ):
     key = str(body.submission_id)
-    fingerprint = sha256(body.model_dump_json().encode()).hexdigest()
+    payload = body.model_dump_json(exclude={"sales_tax"} if not body.sales_tax else set())
+    fingerprint = sha256(payload.encode()).hexdigest()
     try:
         claimed = db.scalar(
             insert(Submission)
@@ -104,6 +105,7 @@ def correct_transaction(
             txn_id,
             txn_date=body.txn_date,
             amount=body.amount,
+            sales_tax=body.sales_tax,
             category_account_id=body.category_account_id,
             counterparty=body.counterparty,
             is_business=body.is_business,

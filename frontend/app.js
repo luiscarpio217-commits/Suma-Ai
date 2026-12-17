@@ -63,6 +63,8 @@ async function refreshDashboard() {
   $(".tile-taxes").hidden = d.tax_set_aside == null;
   $(".tile-left").classList.toggle("wide", d.tax_set_aside == null);
   $("#numTaxes").textContent = d.tax_set_aside == null ? "" : fmt(d.tax_set_aside);
+  $("#collectedNotice").hidden = !d.sales_tax_collected;
+  $("#collectedNotice").textContent = fillIn(strings.sales_separate, {amount: fmt(d.sales_tax_collected)});
   fitTileNumbers();
 }
 
@@ -102,6 +104,8 @@ async function refreshTxns() {
     li.querySelector(".txn-meta").textContent =
       `${t.txn_date} · ${cat ? catName(cat) : ""}` +
       (t.is_business ? ` · ${strings.business}` : "");
+    if (Number(t.sales_tax)) li.querySelector(".txn-meta").textContent +=
+      " · " + fillIn(strings.sales_included, {amount: fmt(t.sales_tax)});
     if (t.status === "posted") {
       const actions = document.createElement("div");
       actions.className = "txn-actions";
@@ -279,6 +283,7 @@ function openReviewSheet(r) {
 $("#direction").onchange = () => {
   const draft = sheetTarget.draft;
   txnKind = $("#direction").value;
+  showSalesField(txnKind);
   const changed = Boolean(txnKind && draft.kind && draft.kind !== txnKind);
   $("#correctionLabel").hidden = !changed;
   $("#correctDirection").required = changed;
@@ -306,6 +311,7 @@ function openEditSheet(t) {
   $("#btnSave").textContent = strings.edit_save;
   const f = $("#txnForm");
   f.amount.value = t.amount;
+  f.sales_tax.value = t.sales_tax;
   f.counterparty.value = t.counterparty;
   f.txn_date.value = t.txn_date;
   f.category_account_id.value = t.category_account_id;
@@ -354,6 +360,16 @@ function fillCategorySelect(kind) {
 }
 
 /* ---------- add-transaction sheet ---------- */
+function showSalesField(kind) {
+  const f = $("#txnForm");
+  $("#salesTaxLabel").hidden = f.sales_tax.disabled = kind !== "money_in";
+  f.sales_tax.value = "";
+}
+
+$("#txnForm").sales_tax.oninput = e => {
+  if (e.target.valueAsNumber > 0) $("#txnForm").is_business.checked = true;
+};
+
 function openSheet(kind) {
   submissionId = crypto.randomUUID();
   $("#reviewDirection").hidden = true;
@@ -370,6 +386,7 @@ function openSheet(kind) {
   fillCategorySelect(kind);
   const f = $("#txnForm");
   f.reset();
+  showSalesField(kind);
   f.txn_date.value = new Date().toISOString().slice(0, 10);
   $("#txnSheet").showModal();
 }
@@ -390,10 +407,15 @@ $("#txnForm").addEventListener("submit", async (e) => {
   const values = {
     txn_date: f.txn_date.value,
     amount: f.amount.value,
+    sales_tax: txnKind === "money_in" ? f.sales_tax.value || "0" : "0",
     category_account_id: Number(f.category_account_id.value),
     counterparty: f.counterparty.value,
     is_business: f.is_business.checked,
   };
+  if (Number(values.sales_tax) > 0 && (!values.is_business || Number(values.sales_tax) >= Number(values.amount))) {
+    alert(strings.sales_invalid);
+    return;
+  }
   const save = $("#btnSave");
   save.disabled = true;  // a double tap must not save twice
   try {

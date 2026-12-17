@@ -92,5 +92,9 @@
   "privacy_title": "How we use your data",
   "privacy_records": "We store your email, protected sign-in information, transactions, photos, text and suggestions to manage your account and reports. We use a session cookie and save your language on your device.",
   "privacy_processing": "Our email provider handles access links. Google Fonts receives browser requests. When AI is enabled, we send photos and text to Anthropic for suggestions. Your browser’s speech service may process audio. Use manual money-in or money-out entry to avoid sending documents or audio for processing.",
-  "privacy_retention": "We retain corrections and discarded records, including photos. You can download your data and request deletion when closing your account. Closing ends access. Data and backups remain pending review. No deletion deadline has been set."
+  "privacy_retention": "We retain corrections and discarded records, including photos. You can download your data and request deletion when closing your account. Closing ends access. Data and backups remain pending review. No deletion deadline has been set.",
+  "sales_tax": "Sales tax collected within the total",
+  "sales_included": "Includes {amount} in sales tax",
+  "sales_separate": "Money in and money left exclude {amount} of sales tax collected.",
+  "sales_invalid": "Sales tax must be less than the total received. Select Business."
 }

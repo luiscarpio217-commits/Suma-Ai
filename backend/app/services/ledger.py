@@ -59,6 +59,7 @@ def record_transaction(db: Session, user: User, *, kind: TxnKind, txn_date: date
                        counterparty: str = "", is_business: bool = False,
                        method: str = "cash", source: EntrySource = EntrySource.manual,
                        receipt: Receipt | None = None, memo: str = "",
+                       sales_tax: Decimal = Decimal("0"),
                        commit: bool = True) -> Transaction:
     """commit=False flushes instead, leaving the commit (or rollback) to the
     caller — so several ledger steps can land together or not at all."""
@@ -67,6 +68,9 @@ def record_transaction(db: Session, user: User, *, kind: TxnKind, txn_date: date
     if amount >= Decimal("10000000000") or amount != Decimal(amount).quantize(TWO):
         raise ValueError("amount must fit the ledger in whole cents")
     amount = Decimal(amount).quantize(TWO)
+    if sales_tax and (kind != TxnKind.money_in or not is_business or
+                      not 0 < sales_tax < amount or sales_tax != sales_tax.quantize(TWO)):
+        raise ValueError("invalid collected sales tax")
     cash = _cash_account(db, user.id)
     category = db.get(Account, category_account_id)
     if category is None or category.user_id != user.id:
@@ -79,7 +83,18 @@ def record_transaction(db: Session, user: User, *, kind: TxnKind, txn_date: date
     else:
         if category.type != AccountType.income:
             raise ValueError("money_in category must be an income category")
-        lines = [(cash.id, amount, Decimal("0")), (category.id, Decimal("0"), amount)]
+        lines = [(cash.id, amount, Decimal("0")), (category.id, Decimal("0"), amount-sales_tax)]
+        if sales_tax:
+            # Existing books need this account only when the first split posts.
+            from sqlalchemy.dialects.sqlite import insert
+            db.execute(insert(Account).values(
+                user_id=user.id,code="2100",name_en="Sales tax collected",
+                name_es="Impuesto sobre ventas cobrado",type=AccountType.liability,
+                is_business=True).on_conflict_do_nothing(index_elements=["user_id","code"]))
+            liability=db.query(Account).filter_by(user_id=user.id,code="2100").one()
+            if liability.type != AccountType.liability:
+                raise ValueError("invalid sales tax account")
+            lines.append((liability.id,Decimal("0"),sales_tax))
 
     entry = _post_entry(db, user.id, txn_date, memo or counterparty, source, lines)
     txn = Transaction(
@@ -143,11 +158,14 @@ def month_summary(db: Session, user: User, year: int, month: int) -> dict:
                    Transaction.txn_date < month_end))
     money_in = Decimal("0")
     money_out = Decimal("0")
+    collected = Decimal("0")
     biz_in = Decimal("0")
     biz_out = Decimal("0")
     for t in q:
         amt = Decimal(t.amount)
         if t.kind == TxnKind.money_in:
+            collected += t.sales_tax
+            amt -= t.sales_tax
             money_in += amt
             if t.is_business:
                 biz_in += amt
@@ -164,6 +182,7 @@ def month_summary(db: Session, user: User, year: int, month: int) -> dict:
         "year": year, "month": month,
         "money_in": float(money_in), "money_out": float(money_out),
         "net": float(net),
+        "sales_tax_collected": float(collected),
         "business_profit": float(biz_profit),
         "tax_set_aside": float(set_aside) if set_aside is not None else None,
     }

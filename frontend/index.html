@@ -63,6 +63,7 @@
       </div>
     </section>
 
+    <p id="collectedNotice" class="review-hint" hidden></p>
     <!-- Quick capture: type it like you'd say it -->
     <section class="quick">
       <label class="quick-label" for="quickText" data-i18n="quick_capture"></label>
@@ -172,6 +173,9 @@
       </div>
       <label><span data-i18n="amount"></span>
         <input name="amount" type="number" step="0.01" min="0.01" inputmode="decimal" required />
+      </label>
+      <label id="salesTaxLabel" hidden><span data-i18n="sales_tax"></span>
+        <input name="sales_tax" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" />
       </label>
       <label><span data-i18n="who"></span>
         <input name="counterparty" type="text" autocomplete="off" />

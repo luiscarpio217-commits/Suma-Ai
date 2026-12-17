@@ -22,7 +22,7 @@ class CorrectionNotFound(Exception):
 
 
 def correct_transaction(db: Session, user: User, txn_id: int, *, txn_date: date,
-                        amount: Decimal, category_account_id: int,
+                        amount: Decimal, category_account_id: int, sales_tax: Decimal | None = None,
                         counterparty: str = "", is_business: bool = False,
                         method: str | None = None) -> Transaction:
     """Returns the replacement transaction, or the original if nothing changed.
@@ -34,7 +34,8 @@ def correct_transaction(db: Session, user: User, txn_id: int, *, txn_date: date,
         raise ledger.AlreadyVoided(f"transaction {txn_id} was already undone")
     method = method or original.method
 
-    unchanged = (txn_date == original.txn_date
+    sales_tax = original.sales_tax if sales_tax is None else sales_tax
+    unchanged = (txn_date == original.txn_date and sales_tax == original.sales_tax
                  and Decimal(amount).quantize(ledger.TWO) == Decimal(original.amount)
                  and category_account_id == original.category_account_id
                  and counterparty == original.counterparty
@@ -47,7 +48,7 @@ def correct_transaction(db: Session, user: User, txn_id: int, *, txn_date: date,
     try:
         ledger.void_transaction(db, user, original.id, commit=False)
         replacement = ledger.record_transaction(
-            db, user, kind=original.kind, txn_date=txn_date, amount=amount,
+            db, user, kind=original.kind, txn_date=txn_date, amount=amount, sales_tax=sales_tax,
             category_account_id=category_account_id, counterparty=counterparty,
             is_business=is_business, method=method, source=EntrySource.adjustment,
             receipt=receipt, memo=f"Correction of transaction {original.id}",

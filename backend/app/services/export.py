@@ -42,7 +42,7 @@ def schedule_c_summary_csv(db: Session, user: User, year: int) -> str:
     )
 
     gross_income = sum(
-        (t.amount for t in txns if t.kind == TxnKind.money_in), Decimal("0")
+        (t.amount-t.sales_tax for t in txns if t.kind == TxnKind.money_in), Decimal("0")
     )
     by_line: dict[str, tuple[str, Decimal]] = {}
     for t in txns:
@@ -93,6 +93,7 @@ def transactions_csv(db: Session, user: User, year: int) -> str:
             "Method",
             "Status",
             "Receipt",
+            "Sales tax collected",
         ]
     )
     for t in txns:
@@ -107,6 +108,7 @@ def transactions_csv(db: Session, user: User, year: int) -> str:
                 safe_cell(t.method),
                 t.status.value,
                 t.receipt_id or "",
+                f"{t.sales_tax:.2f}",
             ]
         )
     return buf.getvalue()
