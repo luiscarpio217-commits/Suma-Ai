@@ -67,3 +67,8 @@ Based on PR #13. From backend, python -m pytest -q -p no:cacheprovider passed 10
 
 Branch feature/sales-tax-liability, implementation 21180a2. PR pending at handoff.
 Based on PR #14. From backend, python -m pytest -q -p no:cacheprovider passed 105 cases with 3 warnings. Five new tests failed before implementation. Chromium covered confirmed income with user-entered tax in both languages at 375 × 812. Claude should inspect three-line postings, liability reversals, amount reconciliation and export consistency. Louis should confirm presentation. No rate inference or remittance.
+
+## Trace monthly dashboard totals to verified entries
+
+Branch feature/dashboard-details, implementation 8da4bfb. PR pending at handoff.
+Based on PR #15. From backend, python -m pytest -q -p no:cacheprovider passed 106 cases with 3 warnings. PORT=4183 node ../../review.cjs checked Spanish and English at 375 × 812 with synthetic registration, sales tax, review, six downloads, exact details and logout. See docs/screenshots/details-*.png. Claude should verify month boundaries and sales-tax-adjusted amounts. Louis should review the updated vehicle label and disabled default savings estimate.
