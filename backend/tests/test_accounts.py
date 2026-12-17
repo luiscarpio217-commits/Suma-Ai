@@ -1,3 +1,4 @@
+from uuid import uuid4
 import secrets
 from fastapi.testclient import TestClient
 import pytest
@@ -74,6 +75,7 @@ def test_two_users_cannot_share_data(visitors, db, user):
     owner = db.get(Account, cat["id"]).user_id
     assert owner != user.id and db.query(User).count() == 3
     body = dict(
+        submission_id=str(uuid4()),
         amount="17.19",
         kind="money_in",
         txn_date="2026-01-02",

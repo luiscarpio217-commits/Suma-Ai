@@ -185,3 +185,12 @@ class AuthLimit(Base):
     bucket: Mapped[str] = mapped_column(String(64), primary_key=True)
     count: Mapped[int] = mapped_column(Integer)
     expires: Mapped[int] = mapped_column(Integer)
+
+
+class Submission(Base):
+    """A single form submission may create at most one transaction per owner."""
+    __tablename__ = "submissions"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    key: Mapped[str] = mapped_column(String(36), primary_key=True)
+    fingerprint: Mapped[str] = mapped_column(String(64))
+    transaction_id: Mapped[int | None] = mapped_column(ForeignKey("transactions.id"))

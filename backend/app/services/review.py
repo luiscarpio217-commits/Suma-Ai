@@ -14,6 +14,7 @@ import json
 from datetime import date
 from decimal import Decimal
 
+from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from ..models import EntrySource, Receipt, ReceiptStatus, Transaction, TxnKind, User
@@ -64,12 +65,19 @@ def pending_receipts(db: Session, user: User) -> list[Receipt]:
               .all())
 
 
-def _get_pending(db: Session, user: User, receipt_id: int) -> Receipt:
+def _claim(db: Session, user: User, receipt_id: int, status: ReceiptStatus) -> Receipt:
     receipt = db.get(Receipt, receipt_id)
     if receipt is None or receipt.user_id != user.id:
         raise ReviewNotFound(f"receipt {receipt_id} not found")
     if receipt.status != ReceiptStatus.needs_review:
         raise AlreadyHandled(f"receipt {receipt_id} is {receipt.status.value}")
+    result = db.execute(update(Receipt).where(
+        Receipt.id == receipt_id, Receipt.user_id == user.id,
+        Receipt.status == ReceiptStatus.needs_review
+    ).values(status=status))
+    if result.rowcount != 1:
+        db.rollback()
+        raise AlreadyHandled("receipt already handled")
     return receipt
 
 
@@ -83,8 +91,7 @@ def confirm_receipt(db: Session, user: User, receipt_id: int, *,
     The status flip rides record_transaction's commit, so either the
     transaction and the status land together or neither does.
     """
-    receipt = _get_pending(db, user, receipt_id)
-    receipt.status = ReceiptStatus.posted
+    receipt = _claim(db, user, receipt_id, ReceiptStatus.posted)
     source = EntrySource.voice if receipt.source == "voice" else EntrySource.receipt
     try:
         return ledger.record_transaction(
@@ -100,7 +107,6 @@ def confirm_receipt(db: Session, user: User, receipt_id: int, *,
 def reject_receipt(db: Session, user: User, receipt_id: int) -> Receipt:
     """Not a real expense (blurry photo, duplicate, someone else's ticket).
     Nothing posts to the ledger; the receipt row stays for the record."""
-    receipt = _get_pending(db, user, receipt_id)
-    receipt.status = ReceiptStatus.rejected
+    receipt = _claim(db, user, receipt_id, ReceiptStatus.rejected)
     db.commit()
     return receipt
