@@ -1,0 +1,14 @@
+# Private beta engineering handoff
+
+## Migration foundation
+
+Branch `feature/step-1-database-migrations`, implementation b34e913, based on
+e88099b. PR pending at handoff. Louis retains merge authority.
+
+From backend, `python -m pytest -q -p no:cacheprovider` passed 69 cases with
+5 deprecation warnings. On an isolated SQLite file, `alembic upgrade head`,
+`alembic check` and two startup calls succeeded. No production access.
+See backend/migrations/README for recovery. Claude should review adoption,
+transaction rollback, preservation of journals and receipt links, and the
+startup guard. Louis should confirm SQLite for beta. Next is individual
+authentication and isolation. Real users remain blocked by the audit findings.
