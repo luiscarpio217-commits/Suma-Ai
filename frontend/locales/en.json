@@ -100,5 +100,9 @@
   "close_details": "Close",
   "detail_hint": "Monthly entries exclude collected sales tax.",
   "detail_empty": "No entries for this total.",
-  "vehicle": "Car & truck"
+  "vehicle": "Car & truck",
+  "choose_language": "Choose your language",
+  "english": "English",
+  "spanish": "Español",
+  "switch_language": "Switch to Spanish"
 }

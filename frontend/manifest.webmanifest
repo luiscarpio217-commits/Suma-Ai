@@ -1,7 +1,8 @@
 {
   "name": "Suma",
   "short_name": "Suma",
-  "description": "Su dinero, simplemente sumado. Plain-language money tracking.",
+  "lang": "en",
+  "description": "Your money, simply summed up.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FFFFFF",

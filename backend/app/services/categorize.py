@@ -46,7 +46,7 @@ def _category_menu(accounts) -> str:
     )
 
 
-def extract_from_receipt(file_path: str, accounts, locale: str = "es") -> dict:
+def extract_from_receipt(file_path: str, accounts, locale: str = "en") -> dict:
     """Returns dict with keys of SYSTEM's JSON schema plus 'ok': bool."""
     empty = {"merchant": "", "amount": 0.0, "date": None, "category_code": "",
              "is_business": False, "confidence": 0.0, "note": "", "ok": False}
@@ -87,7 +87,7 @@ def extract_from_receipt(file_path: str, accounts, locale: str = "es") -> dict:
         return empty
 
 
-def extract_from_text(transcript: str, accounts, locale: str = "es") -> dict:
+def extract_from_text(transcript: str, accounts, locale: str = "en") -> dict:
     """Same extraction for a voice-note transcript or typed sentence,
     e.g. 'gasté cuarenta en gasolina para la camioneta'."""
     empty = {"merchant": "", "amount": 0.0, "date": None, "category_code": "",

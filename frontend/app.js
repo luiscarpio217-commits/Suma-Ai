@@ -1,8 +1,13 @@
 /* Same-origin API. Only the browser handles the HttpOnly session cookie. */
 const HEADERS = { "X-Suma": "1", "Content-Type": "application/json" };
-let accessToken = new URLSearchParams(location.hash.slice(1)).get("access");
+const fragment = new URLSearchParams(location.hash.slice(1));
+const accessToken = fragment.get("access");
 if (accessToken) history.replaceState(null, "", location.pathname);
-let locale = localStorage.getItem("suma_locale") || "es";
+const supported = value => value === "en" || value === "es";
+const linkLocale = accessToken && fragment.get("lang");
+const savedLocale = localStorage.getItem("suma_locale");
+let locale = supported(linkLocale) ? linkLocale : supported(savedLocale) ? savedLocale : "en";
+let explicitChoice = false;
 let strings = {};
 let categories = [];
 let submissionId;
@@ -17,7 +22,13 @@ const fmt = (n) =>
 
 /* ---------- i18n ---------- */
 async function loadLocale() {
-  strings = await (await fetch(`locales/${locale}.json`)).json();
+  const requested = locale;
+  const copy = await (await fetch(`locales/${requested}.json`)).json();
+  if (requested !== locale) return;
+  strings = copy;
+  document.title = strings.app_name + " — " + strings.tagline;
+  document.querySelector(`input[name="language"][value="${locale}"]`).checked = true;
+  $("#langToggle").setAttribute("aria-label", strings.switch_language);
   document.documentElement.lang = locale;
   document.querySelectorAll("[data-i18n]").forEach(el => {
     el.textContent = strings[el.dataset.i18n] ?? el.dataset.i18n;
@@ -560,13 +571,28 @@ $("#photoInput").addEventListener("change", async (e) => {
   }
 });
 
-/* ---------- language toggle ---------- */
-$("#langToggle").onclick = async () => {
-  locale = locale === "es" ? "en" : "es";
+/* ---------- language choice ---------- */
+async function applyLanguage(next) {
+  locale = next;
   localStorage.setItem("suma_locale", locale);
   await loadLocale();
-  if (!$("#books").hidden) await refreshAll();
+}
+
+$("#languages").onchange = async e => {
+  explicitChoice = true;
   $("#authStatus").textContent = "";
+  await applyLanguage(e.target.value);
+};
+
+$("#langToggle").onclick = async () => {
+  const next = locale === "es" ? "en" : "es";
+  $("#langToggle").disabled = true;
+  try {
+    await api("/api/auth/locale", { method: "PATCH", body: JSON.stringify({ locale: next }) });
+    await applyLanguage(next);
+    await refreshAll();
+  } catch { alert(strings.error); }
+  finally { $("#langToggle").disabled = false; }
 };
 
 /* ---------- beta access ---------- */
@@ -584,7 +610,8 @@ function showAccess() {
 async function authenticate(action) {
   const email = $("#email");
   if (!accessToken && !email.reportValidity()) return;
-  const body = { locale };
+  // Signing in on a new device must not overwrite the account preference.
+  const body = action === "login" && !explicitChoice ? {} : { locale };
   if (accessToken) body.token = accessToken;
   else body.email = email.value.trim();
   if (action !== "link") body.password = $("#password").value;
@@ -621,7 +648,11 @@ $("#logout").onclick = async () => {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   if (accessToken) return;
   try {
-    await api("/api/auth/me");
+    const account = await api("/api/auth/me");
+    if (supported(account.locale) && (account.locale !== locale || savedLocale !== account.locale)) {
+      await applyLanguage(account.locale);
+    }
+    $("#langToggle").hidden = false;
     $("#access").hidden = true;
     $("#books").hidden = false;
     await loadCategories();

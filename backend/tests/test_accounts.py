@@ -153,7 +153,9 @@ def test_smtp_message(monkeypatch, locale):
     monkeypatch.setattr(settings, "public_url", "https://suma.example.org")
     auth.send_link("a@example.org", "synthetic", locale)
     msg = transport.return_value.__enter__.return_value.send_message.call_args.args[0]
-    assert "https://suma.example.org/#access=synthetic" in msg.get_content()
+    assert (
+        f"https://suma.example.org/#access=synthetic&lang={locale}" in msg.get_content()
+    )
     assert ("minutos" if locale == "es" else "minutes") in msg.get_content()
 
 
@@ -192,3 +194,34 @@ def test_close_requires_reauth_and_revokes_access(visitors, db):
     )
     b.post("/api/auth/link", json={"email": email})
     assert not mails
+
+
+@pytest.mark.parametrize("choice,expected", [({}, "en"), ({"locale": "es"}, "es")])
+def test_signup_language_follows_account(visitors, choice, expected):
+    browser, mails = visitors
+    a = browser()
+    email = "a@example.org"
+    password = secrets.token_urlsafe()
+    a.post("/api/auth/link", json={"email": email, **choice})
+    body = {"token": mails[email], "password": password, **choice}
+    assert a.post("/api/auth/set-password", json=body).status_code == 200
+    assert a.get("/api/auth/me").json()["locale"] == expected
+    b = browser()
+    login = {"email": email, "password": password}
+    assert b.post("/api/auth/login", json=login).status_code == 200
+    assert b.get("/api/auth/me").json()["locale"] == expected
+    assert b.patch("/api/auth/locale", json={"locale": "fr"}).status_code == 422
+    assert b.get("/api/auth/me").json()["locale"] == expected
+    changed = "es" if expected == "en" else "en"
+    assert b.patch("/api/auth/locale", json={"locale": changed}).status_code == 200
+    assert a.get("/api/auth/me").json()["locale"] == changed
+    assert browser().patch("/api/auth/locale", json={"locale": "en"}).status_code == 401
+
+
+def test_password_reset_preserves_language(visitors):
+    browser, mails = visitors
+    a = browser()
+    enroll(a, mails, "a@example.org")
+    a.patch("/api/auth/locale", json={"locale": "es"})
+    enroll(a, mails, "a@example.org")
+    assert a.get("/api/auth/me").json()["locale"] == "es"

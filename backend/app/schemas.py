@@ -65,7 +65,7 @@ class TxnOut(BaseModel):
 
 class TextCapture(BaseModel):
     text: str = Field(min_length=1, max_length=2000, pattern=r"\S")
-    locale: Literal["es", "en"] = "es"
+    locale: Literal["en", "es"] | None = None
     source: Literal["text", "voice"] = "text"
 
 

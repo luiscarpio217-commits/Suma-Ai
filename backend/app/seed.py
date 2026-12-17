@@ -51,7 +51,7 @@ DEFAULT_ACCOUNTS = [
 def seed(db: Session) -> User:
     user = db.query(User).first()
     if user is None:
-        user = User(name="Default", locale="es", mode="both")
+        user = User(name="Default", locale="en", mode="both")
         db.add(user)
         db.flush()
     seed_accounts(db, user)

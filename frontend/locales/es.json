@@ -100,5 +100,9 @@
   "close_details": "Cerrar",
   "detail_hint": "Movimientos del mes sin el impuesto sobre ventas cobrado.",
   "detail_empty": "No hay movimientos para este total.",
-  "vehicle": "Vehículo"
+  "vehicle": "Vehículo",
+  "choose_language": "Elija su idioma",
+  "english": "English",
+  "spanish": "Español",
+  "switch_language": "Cambiar a inglés"
 }

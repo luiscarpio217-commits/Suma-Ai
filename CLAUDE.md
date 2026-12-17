@@ -87,6 +87,7 @@ watch memory once Postgres enters; plan the $12 tier.
 
 - Audience is often not tech-savvy; every flow must survive "my parents use it."
   Three taps max to log money. Voice and photo beat typing.
+- English is the default for new users. Offer English and Español before signup and respect the saved account language.
 - Spanish copy addresses the user as usted, never tú.
 - Launch window: US tax season (Jan-Apr) is peak buying intent.
 - The Accountant Export is the anti-shoebox feature and the referral hook —

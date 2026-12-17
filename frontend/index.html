@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Suma — Su dinero, simplemente sumado.</title>
+  <title>Suma — Your money, simply summed up.</title>
   <meta name="theme-color" content="#FFFFFF" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32" />
@@ -17,12 +17,21 @@
 <body>
   <header class="topbar">
     <img class="brand-logo" src="wordmark.svg" alt="" data-i18n-alt="app_name" />
-    <button id="langToggle" class="lang" aria-label="Cambiar idioma / Switch language">EN</button>
+    <button id="langToggle" class="lang" hidden>ES</button>
   </header>
 
   <section id="access" hidden aria-labelledby="accessTitle">
     <h1 id="accessTitle" data-i18n="welcome"></h1>
     <p data-i18n="tagline"></p>
+    <fieldset id="languages">
+      <legend data-i18n="choose_language"></legend>
+      <div class="language-options">
+        <label lang="en"><input type="radio" name="language" value="en" checked />
+          <span data-i18n="english"></span></label>
+        <label lang="es"><input type="radio" name="language" value="es" />
+          <span data-i18n="spanish"></span></label>
+      </div>
+    </fieldset>
     <form id="signIn">
       <label id="emailLabel"><span data-i18n="mail_label"></span>
         <input id="email" type="email" autocomplete="username" maxlength="254" required />
@@ -41,7 +50,7 @@
   <div id="books" hidden>
   <main>
     <!-- Signature: the cuenta board. Four numbers, nothing else. -->
-    <section class="cuenta" aria-label="Resumen del mes">
+    <section class="cuenta" aria-labelledby="monthLabel">
       <p class="cuenta-month" id="monthLabel"></p>
       <div class="cuenta-grid">
         <button type="button" class="tile tile-in">

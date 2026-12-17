@@ -37,7 +37,7 @@ SESSION_SECONDS = 12 * 3600
 
 class EmailRequest(BaseModel):
     email: EmailStr
-    locale: Literal["es", "en"] = "es"
+    locale: Literal["en", "es"] = "en"
 
 
 class Login(EmailRequest):
@@ -47,7 +47,7 @@ class Login(EmailRequest):
 class Complete(BaseModel):
     password: SecretStr = Field(min_length=12, max_length=256)
     token: SecretStr = Field(min_length=40, max_length=64)
-    locale: Literal["es", "en"] = "es"
+    locale: Literal["en", "es"] = "en"
 
 
 def throttle(db, request, action, subject, maximum):
@@ -89,7 +89,9 @@ def send_link(email, token, locale):
             / f"{locale}.json"
         )
         intro = json.loads(path.read_text(encoding="utf8"))["mail_intro"]
-        msg.set_content(f"{intro}\n\n{settings.public_url.rstrip('/')}/#access={token}")
+        msg.set_content(
+            f"{intro}\n\n{settings.public_url.rstrip('/')}/#access={token}&lang={locale}"
+        )
         with smtplib.SMTP_SSL(
             settings.smtp_host,
             settings.smtp_port,
@@ -200,12 +202,29 @@ def login(
     fresh = db.get(Identity, email, populate_existing=True)
     if not fresh or fresh.password_hash != verified_hash:
         raise HTTPException(401)
+    if "locale" in body.model_fields_set:
+        db.get(User, identity.user_id).locale = body.locale
     return start(db, identity.user_id, response, request)
 
 
 @router.get("/me")
 def me(user: User = Depends(current_user)):
-    return {"id": user.id}
+    return {"id": user.id, "locale": user.locale}
+
+
+class LanguageChoice(BaseModel):
+    locale: Literal["en", "es"]
+
+
+@router.patch("/locale")
+def set_locale(
+    body: LanguageChoice,
+    db: Session = Depends(get_db),
+    user: User = Depends(current_user),
+):
+    user.locale = body.locale
+    db.commit()
+    return {"locale": user.locale}
 
 
 @router.post("/logout")
