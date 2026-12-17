@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import Receipt, User
 from ..schemas import ReviewConfirm, ReviewDraft, ReviewItemOut, TxnOut
-from ..services import review as review_svc
+from ..services import review as review_svc, portable
 from .deps import current_user
 
 router = APIRouter(prefix="/api/review", dependencies=[Depends(current_user)])
@@ -68,7 +68,8 @@ def receipt_image(receipt_id: int, db: Session = Depends(get_db),
     receipt = db.get(Receipt, receipt_id)
     if receipt is None or receipt.user_id != user.id:
         raise HTTPException(status_code=404, detail="receipt not found")
-    path = Path(receipt.file_path)
-    if not path.is_file():
+    try:
+        path = portable.image_path(receipt)
+    except OSError:
         raise HTTPException(status_code=404, detail="image not available")
     return FileResponse(path)

@@ -70,5 +70,13 @@
   "dictate": "Dictate a transaction",
   "voice_notice": "Your browser may send audio to its speech service. Review the text before sending it to Suma. Continue?",
   "voice_error": "Couldn’t transcribe. Please type the transaction.",
-  "ai_notice": "For AI reading, Suma may send your text or photo to Anthropic. Review and confirm before saving."
+  "ai_notice": "For AI reading, Suma may send your text or photo to Anthropic. Review and confirm before saving.",
+  "downloads": "Download my data",
+  "download_hint": "Choose a year. The summary is for information only. Ask your preparer to review the categories and amounts before filing.",
+  "year": "Year",
+  "download_transactions": "Yearly transactions (CSV)",
+  "download_summary": "Business summary (CSV)",
+  "private_copy": "The full copy includes all years, photos and notes, including discarded items. Keep it private.",
+  "download_all": "Full copy (ZIP)",
+  "download_failed": "Couldn’t prepare the download. Check your data before trying again."
 }

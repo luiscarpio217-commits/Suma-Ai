@@ -599,3 +599,30 @@ $("#logout").onclick = async () => {
     if (err.status !== 401) alert(strings.error);
   }
 })();
+
+$("#exportYear").value = new Date().getFullYear();
+document.querySelectorAll("[data-download]").forEach(button => {
+  button.onclick = async () => {
+    const year = $("#exportYear");
+    const file = button.dataset.download;
+    const annual = file.endsWith(".csv");
+    if (annual && !year.reportValidity()) return;
+    const selected = year.value;
+    button.disabled = true;
+    $("#downloadError").textContent = "";
+    try {
+      const res = await fetch("/api/export/" + file + (annual ? "?year=" + selected : ""));
+      if (res.status === 401) return location.reload();
+      if (!res.ok) throw new Error("download");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(await res.blob());
+      a.download = annual ? selected + "-" + file : "suma.zip";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    } catch {
+      $("#downloadError").textContent = strings.download_failed;
+    } finally {
+      button.disabled = false;
+    }
+  };
+});
