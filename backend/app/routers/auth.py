@@ -26,7 +26,7 @@ from sqlalchemy.orm import Session
 from .deps import COOKIE, digest, current_user
 from ..config import settings
 from ..database import get_db
-from ..models import AccessLink, AuthLimit, Identity, LoginSession, User
+from ..models import Closure, AccessLink, AuthLimit, Identity, LoginSession, User
 from ..seed import seed_accounts
 
 router = APIRouter(prefix="/api/auth")
@@ -111,6 +111,8 @@ def link(
 ):
     email = body.email.lower()
     throttle(db, request, "link", email, 5)
+    if db.query(Closure).filter_by(email_digest=digest(email)).first():
+        return {"ok": True}
     if email in {v.strip().lower() for v in settings.beta_emails.split(",")} or db.get(
         Identity, email
     ):
@@ -162,7 +164,7 @@ def complete(
         )
         .returning(AccessLink.email)
     )
-    if not email:
+    if not email or db.query(Closure).filter_by(email_digest=digest(email)).first():
         raise HTTPException(400)
     identity = db.get(Identity, email)
     password_hash = hasher.hash(body.password.get_secret_value())
@@ -195,7 +197,8 @@ def login(
         raise HTTPException(401)
     # Recheck after hashing under a write lock so a concurrent reset wins.
     db.execute(delete(LoginSession).where(LoginSession.expires <= time.time()))
-    if db.get(Identity, email, populate_existing=True).password_hash != verified_hash:
+    fresh = db.get(Identity, email, populate_existing=True)
+    if not fresh or fresh.password_hash != verified_hash:
         raise HTTPException(401)
     return start(db, identity.user_id, response, request)
 
@@ -212,6 +215,44 @@ def logout(request: Request, response: Response, db: Session = Depends(get_db)):
             LoginSession.digest == digest(request.cookies.get(COOKIE, ""))
         )
     )
+    db.commit()
+    response.delete_cookie(COOKIE, secure=True, httponly=True, samesite="strict")
+    return {"ok": True}
+
+
+class Close(BaseModel):
+    password: SecretStr = Field(min_length=12, max_length=256)
+
+
+@router.post("/close")
+def close(
+    body: Close,
+    request: Request,
+    response: Response,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    owner = user.id
+    throttle(db, request, "close", str(owner), 5)
+    identity = db.query(Identity).filter_by(user_id=owner).one_or_none()
+    if not identity:
+        raise HTTPException(403)
+    email, encoded = identity.email, identity.password_hash
+    try:
+        hasher.verify(encoded, body.password.get_secret_value())
+    except VerifyMismatchError:
+        raise HTTPException(403) from None
+    claimed = db.execute(
+        delete(Identity).where(
+            Identity.user_id == owner, Identity.password_hash == encoded
+        )
+    )
+    if claimed.rowcount != 1:
+        db.rollback()
+        raise HTTPException(409)
+    db.execute(delete(LoginSession).where(LoginSession.user_id == owner))
+    db.execute(delete(AccessLink).where(AccessLink.email == email))
+    db.add(Closure(user_id=owner, email_digest=digest(email)))
     db.commit()
     response.delete_cookie(COOKIE, secure=True, httponly=True, samesite="strict")
     return {"ok": True}

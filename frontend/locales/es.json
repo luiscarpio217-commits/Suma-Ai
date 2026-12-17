@@ -78,5 +78,19 @@
   "download_summary": "Resumen del negocio (CSV)",
   "private_copy": "La copia completa incluye todos los años, fotos y notas, incluso las descartadas. Guárdela en un lugar privado.",
   "download_all": "Copia completa (ZIP)",
-  "download_failed": "No se pudo preparar la descarga. Revise sus datos antes de volver a intentarlo."
+  "download_failed": "No se pudo preparar la descarga. Revise sus datos antes de volver a intentarlo.",
+  "close_account": "Cerrar mi cuenta",
+  "close_warning": "Descargue una copia antes de cerrar. Perderá el acceso en todos sus dispositivos. Revisaremos su solicitud de eliminación. Los movimientos, las fotos y las copias de seguridad no se borran de inmediato.",
+  "close_submit": "Cerrar y solicitar eliminación",
+  "close_confirm": "¿Desea cerrar su cuenta y perder el acceso ahora?",
+  "close_failed": "No se pudo cerrar la cuenta. Revise su contraseña e inténtelo de nuevo.",
+  "closed": "Se cerró su cuenta y se registró su solicitud.",
+  "privacy": "Privacidad y condiciones de la prueba",
+  "terms_title": "Prueba privada gratuita",
+  "terms_body": "IronFrost Intelligence LLC ofrece Suma por invitación para registrar movimientos por cuenta propia en Estados Unidos. Use solo información que tenga permiso de compartir. Proteja su acceso, revise cada movimiento y conserve sus propias copias.",
+  "terms_tax": "Suma organiza sus registros. No ofrece asesoría fiscal, decide qué se puede deducir ni prepara o presenta declaraciones. Revise sus informes y las fechas aplicables con su preparador.",
+  "privacy_title": "Uso de sus datos",
+  "privacy_records": "Guardamos su correo, datos de acceso protegidos, movimientos, fotos, textos y sugerencias para gestionar su cuenta y sus informes. Usamos una cookie de sesión y guardamos el idioma en su dispositivo.",
+  "privacy_processing": "El proveedor de correo procesa los enlaces de acceso. Google Fonts recibe solicitudes de su navegador. Con la IA activa, enviamos fotos y textos a Anthropic para sugerir datos. El servicio de voz de su navegador puede procesar audio. Para evitar estos envíos de documentos y audio, use los botones de entrada o salida manual.",
+  "privacy_retention": "Conservamos el historial de correcciones y los registros descartados, incluidas sus fotos. Puede descargar sus datos y solicitar su eliminación al cerrar la cuenta. El cierre cancela el acceso. Los datos y las copias de seguridad permanecen hasta que se revise la solicitud. No se ha establecido un plazo de eliminación."
 }

@@ -127,6 +127,17 @@
       <button class="btn btn-main" data-download="account.zip" data-i18n="download_all"></button>
       <p id="downloadError" role="status"></p>
     </details>
+    <details id="closeAccount" class="downloads">
+      <summary data-i18n="close_account"></summary>
+      <p data-i18n="close_warning"></p>
+      <form id="closeForm">
+        <label><span data-i18n="password_label"></span>
+          <input type="password" id="closePassword" autocomplete="current-password" minlength="12" maxlength="256" required />
+        </label>
+        <button class="btn btn-secondary" data-i18n="close_submit"></button>
+        <p id="closeStatus" role="status"></p>
+      </form>
+    </details>
     <button class="account-link" id="logout" data-i18n="logout"></button>
   </main>
 
@@ -182,6 +193,18 @@
     </form>
   </dialog>
 
+  <footer>
+    <details class="downloads" id="privacy">
+      <summary data-i18n="privacy"></summary>
+      <h3 data-i18n="terms_title"></h3>
+      <p data-i18n="terms_body"></p>
+      <p data-i18n="terms_tax"></p>
+      <h3 data-i18n="privacy_title"></h3>
+      <p data-i18n="privacy_records"></p>
+      <p data-i18n="privacy_processing"></p>
+      <p data-i18n="privacy_retention"></p>
+    </details>
+  </footer>
   <script src="app.js"></script>
 </body>
 </html>

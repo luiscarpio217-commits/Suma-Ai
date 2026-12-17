@@ -155,3 +155,40 @@ def test_smtp_message(monkeypatch, locale):
     msg = transport.return_value.__enter__.return_value.send_message.call_args.args[0]
     assert "https://suma.example.org/#access=synthetic" in msg.get_content()
     assert ("minutos" if locale == "es" else "minutes") in msg.get_content()
+
+
+def test_close_requires_reauth_and_revokes_access(visitors, db):
+    from app.models import Identity, Closure, LoginSession
+
+    browser, mails = visitors
+    a, b = browser(), browser()
+    email = "a@example.org"
+    password = enroll(a, mails, email)
+    owner = db.get(Identity, email).user_id
+    assert (
+        b.post(
+            "/api/auth/login", json={"email": email, "password": password}
+        ).status_code
+        == 200
+    )
+    a.post("/api/auth/link", json={"email": email})
+    pending = mails.pop(email)
+    assert (
+        a.post(
+            "/api/auth/close", json={"password": secrets.token_urlsafe()}
+        ).status_code
+        == 403
+    )
+    assert a.get("/api/dashboard").status_code == 200
+    assert a.post("/api/auth/close", json={"password": password}).status_code == 200
+    assert db.get(Identity, email) is None and db.get(Closure, owner)
+    assert not db.query(LoginSession).filter_by(user_id=owner).all()
+    assert b.get("/api/dashboard").status_code == 401
+    assert (
+        b.post(
+            "/api/auth/set-password", json={"token": pending, "password": password}
+        ).status_code
+        == 400
+    )
+    b.post("/api/auth/link", json={"email": email})
+    assert not mails
