@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "tax_year": 2026,
+  "effective_from": "2026-01-01",
+  "scope": "General US calendar-year individual estimated payment dates only. Exceptions and disaster relief may apply. See the January exception in the source.",
+  "sources": {
+    "due_dates": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+    "edition": "2026 Form 1040-ES, page 5, payment schedule and footnote",
+    "sha256": "396ffad25baa737b33a67d27624f7444be3ac4e7245d287aebe5f89864f90b54",
+    "periods": "https://www.irs.gov/faqs/estimated-tax/individuals/individuals-2"
+  },
+  "periods": [
+    {"first_month": 1, "last_month": 3, "due": "2026-04-15"},
+    {"first_month": 4, "last_month": 5, "due": "2026-06-15"},
+    {"first_month": 6, "last_month": 8, "due": "2026-09-15"},
+    {"first_month": 9, "last_month": 12, "due": "2027-01-15"}
+  ]
+}

@@ -42,3 +42,8 @@ Based on PR #8. From backend, python -m pytest -q -p no:cacheprovider passed 90 
 
 Branch feature/extraction-budget, implementation bbeba61. PR pending at handoff.
 Based on PR #9. From backend, python -m pytest -q -p no:cacheprovider passed 92 cases with 5 warnings. Alembic upgrade and check passed. Claude should review pre-call reservation and per-user scope. Louis must approve a positive quota before enabling live AI. The default is manual review only.
+
+## Use published IRS calendars and stop assuming a savings rate for new accounts
+
+Branch feature/tax-safety, implementation 9e50091. PR pending at handoff.
+Based on PR #10. From backend, python -m pytest -q -p no:cacheprovider passed 94 cases with 5 warnings. Chromium 375 × 812 captures in docs/screenshots/calendar-*.png. Claude should compare federal 1040-ES payment tables and period sources with taxpacks. Louis should approve savings behavior before activation. Existing preferences are preserved. No deadline projection after the last supported payment.

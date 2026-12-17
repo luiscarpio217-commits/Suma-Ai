@@ -119,7 +119,7 @@ class TaxCardOut(BaseModel):
     due_date: date
     period_start: date
     period_end: date
-    set_aside: float
+    set_aside: float | None
 
 
 class DashboardOut(BaseModel):
@@ -129,4 +129,4 @@ class DashboardOut(BaseModel):
     money_out: float
     net: float
     business_profit: float
-    tax_set_aside: float
+    tax_set_aside: float | None

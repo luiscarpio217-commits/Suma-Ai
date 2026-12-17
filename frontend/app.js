@@ -60,7 +60,9 @@ async function refreshDashboard() {
   left.textContent = fmt(d.net);
   left.classList.toggle("positive", d.net > 0);
   left.classList.toggle("negative", d.net < 0);
-  $("#numTaxes").textContent = fmt(d.tax_set_aside);
+  $(".tile-taxes").hidden = d.tax_set_aside == null;
+  $(".tile-left").classList.toggle("wide", d.tax_set_aside == null);
+  $("#numTaxes").textContent = d.tax_set_aside == null ? "" : fmt(d.tax_set_aside);
   fitTileNumbers();
 }
 
@@ -142,7 +144,9 @@ const localDate = (iso) => {
 };
 
 async function refreshTaxCard() {
+  $("#taxCard").hidden = true;
   const t = await api("/api/tax-card");
+  if (!t) return;
   const intl = locale === "es" ? "es-US" : "en-US";
   const monthName = (iso) => localDate(iso).toLocaleDateString(intl, { month: "long" });
   $("#taxCardDate").textContent = localDate(t.due_date)
@@ -151,7 +155,8 @@ async function refreshTaxCard() {
     from: monthName(t.period_start), to: monthName(t.period_end),
     year: localDate(t.period_end).getFullYear(),
   });
-  $("#taxCardAmount").textContent = fmt(t.set_aside);
+  $(".taxcard-label").hidden = $("#taxCardAmount").hidden = t.set_aside == null;
+  $("#taxCardAmount").textContent = t.set_aside == null ? "" : fmt(t.set_aside);
   $("#taxCard").hidden = false;
 }
 
@@ -170,6 +175,7 @@ async function refreshHistory() {
     // Same four numbers, same labels, same order as the board.
     for (const [key, value] of [["in", m.money_in], ["out", m.money_out],
                                 ["left", m.net], ["set_aside", m.tax_set_aside]]) {
+      if (value == null) continue;
       const cell = document.createElement("div");
       cell.className = `history-${key}`;
       cell.innerHTML = "<dt></dt><dd></dd>";

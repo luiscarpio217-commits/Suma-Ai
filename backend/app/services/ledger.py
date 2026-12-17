@@ -157,13 +157,13 @@ def month_summary(db: Session, user: User, year: int, month: int) -> dict:
                 biz_out += amt
     net = money_in - money_out
     biz_profit = biz_in - biz_out
-    set_aside = (biz_profit * Decimal(str(user.tax_set_aside_pct))).quantize(TWO)
-    if set_aside < 0:
-        set_aside = Decimal("0.00")
+    # Zero is an unset legacy preference, never an estimate of zero tax.
+    pct = Decimal(str(user.tax_set_aside_pct))
+    set_aside = max(Decimal("0.00"),(biz_profit*pct).quantize(TWO)) if 0 < pct <= 1 else None
     return {
         "year": year, "month": month,
         "money_in": float(money_in), "money_out": float(money_out),
         "net": float(net),
         "business_profit": float(biz_profit),
-        "tax_set_aside": float(set_aside),
+        "tax_set_aside": float(set_aside) if set_aside is not None else None,
     }

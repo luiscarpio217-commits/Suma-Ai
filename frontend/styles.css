@@ -257,3 +257,5 @@ main { padding: 0 16px; max-width: 560px; margin: 0 auto; }
 }
 .downloads button { display: block; margin-top: 10px; width: 100%; }
 #downloadError { color: var(--bad); }
+.tile-left.wide { grid-column: 1 / -1; }
+.tile-taxes[hidden] { display: none; }

@@ -82,6 +82,7 @@ def test_wrong_category_type_rejected(db, user):
 
 
 def test_dashboard_four_numbers(db, user):
+    user.tax_set_aside_pct = 0.25  # explicit test input
     biz_income = cat(db, user, "4000")
     gas = cat(db, user, "5009")
     groceries = cat(db, user, "6010")
