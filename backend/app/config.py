@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     tax_set_aside_pct: float = 0.25
     # Lower confidence suppresses category suggestions. All captures require review.
     confidence_gate: float = 0.85
+    extraction_daily_limit: int = 0
 
 
 settings = Settings()

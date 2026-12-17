@@ -8,7 +8,7 @@ from ..config import settings
 from ..database import get_db
 from ..models import Account, Receipt, ReceiptStatus, User
 from ..schemas import ExtractionOut, ReviewDraft, TextCapture
-from ..services import categorize
+from ..services import categorize, budget
 from .deps import current_user
 
 router = APIRouter(prefix="/api/capture", dependencies=[Depends(current_user)])
@@ -72,7 +72,11 @@ def capture_photo(
         dest.write_bytes(data)
         receipt = Receipt(user_id=user.id, file_path=str(dest), source="photo")
         accounts = db.query(Account).filter_by(user_id=user.id).all()
-        extraction = categorize.extract_from_receipt(str(dest), accounts, user.locale)
+        extraction = (
+            categorize.extract_from_receipt(str(dest), accounts, user.locale)
+            if budget.reserve(db, user.id)
+            else {}
+        )
         return _queue(db, receipt, extraction)
     except Exception:
         db.rollback()
@@ -88,5 +92,9 @@ def capture_text(
         user_id=user.id, file_path="", source=body.source, raw_text=body.text
     )
     accounts = db.query(Account).filter_by(user_id=user.id).all()
-    extraction = categorize.extract_from_text(body.text, accounts, body.locale)
+    extraction = (
+        categorize.extract_from_text(body.text, accounts, body.locale)
+        if budget.reserve(db, user.id)
+        else {}
+    )
     return _queue(db, receipt, extraction)

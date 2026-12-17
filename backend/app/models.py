@@ -194,3 +194,10 @@ class Submission(Base):
     key: Mapped[str] = mapped_column(String(36), primary_key=True)
     fingerprint: Mapped[str] = mapped_column(String(64))
     transaction_id: Mapped[int | None] = mapped_column(ForeignKey("transactions.id"))
+
+
+class ExtractionUsage(Base):
+    __tablename__ = "extraction_usage"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    attempts: Mapped[int] = mapped_column(Integer)

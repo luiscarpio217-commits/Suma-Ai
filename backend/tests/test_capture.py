@@ -37,6 +37,9 @@ JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 64
 
 @pytest.fixture()
 def uploads(monkeypatch, tmp_path):
+    from app.services import budget
+    monkeypatch.setattr(budget, "configured", lambda: True)
+    monkeypatch.setattr(settings, "extraction_daily_limit", 10)
     """No real AI calls (even if a developer's .env has a key) and a throwaway
     upload folder."""
     monkeypatch.setattr(settings, "anthropic_api_key", "")
