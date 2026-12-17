@@ -1,10 +1,11 @@
-from decimal import Decimal
+from hashlib import sha256
+from sqlalchemy.dialects.sqlite import insert
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import Account, Transaction, User
+from ..models import Account, Submission, Transaction, User
 from ..schemas import CategoryOut, TxnCorrect, TxnCreate, TxnOut
 from ..services import corrections, ledger
 from .deps import current_user
@@ -43,21 +44,37 @@ def list_transactions(
 def create_transaction(
     body: TxnCreate, db: Session = Depends(get_db), user: User = Depends(current_user)
 ):
+    key = str(body.submission_id)
+    fingerprint = sha256(body.model_dump_json().encode()).hexdigest()
     try:
-        return ledger.record_transaction(
-            db,
-            user,
-            kind=body.kind,
-            txn_date=body.txn_date,
-            amount=Decimal(body.amount),
-            category_account_id=body.category_account_id,
-            counterparty=body.counterparty,
-            is_business=body.is_business,
-            method=body.method,
-            memo=body.memo,
+        claimed = db.scalar(
+            insert(Submission)
+            .values(user_id=user.id, key=key, fingerprint=fingerprint)
+            .on_conflict_do_nothing()
+            .returning(Submission.key)
         )
+        submission = db.get(Submission, (user.id, key))
+        if claimed is None:
+            if submission.fingerprint != fingerprint:
+                raise HTTPException(409, "Submission already used")
+            txn = (
+                db.query(Transaction)
+                .filter_by(id=submission.transaction_id, user_id=user.id)
+                .one()
+            )
+        else:
+            txn = ledger.record_transaction(
+                db, user, commit=False, **body.model_dump(exclude={"submission_id"})
+            )
+            submission.transaction_id = txn.id
+        db.commit()
+        return txn
     except ValueError as exc:
+        db.rollback()
         raise HTTPException(400, detail=str(exc))
+    except Exception:
+        db.rollback()
+        raise
 
 
 @router.post("/transactions/{txn_id}/void", response_model=TxnOut)

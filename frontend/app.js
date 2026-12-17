@@ -5,6 +5,7 @@ if (accessToken) history.replaceState(null, "", location.pathname);
 let locale = localStorage.getItem("suma_locale") || "es";
 let strings = {};
 let categories = [];
+let submissionId;
 let txnKind = "money_out";
 let sheetTarget = null;      // null: new entry · {review: receiptId} · {edit: txnId}
 let reviewImageUrls = [];    // object URLs to revoke on re-render
@@ -334,6 +335,7 @@ function fillCategorySelect(kind) {
 
 /* ---------- add-transaction sheet ---------- */
 function openSheet(kind) {
+  submissionId = crypto.randomUUID();
   txnKind = kind;
   sheetTarget = null;  // a new entry unless the caller says otherwise
   $("#sheetTitle").textContent =
@@ -385,7 +387,7 @@ $("#txnForm").addEventListener("submit", async (e) => {
     } else {
       await api("/api/transactions", {
         method: "POST",
-        body: JSON.stringify({ kind: txnKind, ...values }),
+        body: JSON.stringify({ submission_id: submissionId, kind: txnKind, ...values }),
       });
     }
     $("#txnSheet").close();

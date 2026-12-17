@@ -1,3 +1,4 @@
+from uuid import UUID
 from datetime import date, datetime
 from decimal import Decimal
 
@@ -20,6 +21,7 @@ class CategoryOut(BaseModel):
 
 
 class TxnCreate(BaseModel):
+    submission_id: UUID
     kind: TxnKind
     txn_date: date
     amount: Decimal = Field(gt=0)
