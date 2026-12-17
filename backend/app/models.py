@@ -68,7 +68,7 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(120))
     locale: Mapped[str] = mapped_column(String(8), default="es")       # "en" | "es"
     mode: Mapped[str] = mapped_column(String(16), default="both")      # personal | business | both
-    tax_set_aside_pct: Mapped[float] = mapped_column(Float, default=0.25)
+    tax_set_aside_pct: Mapped[float] = mapped_column(Float, default=0.0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     accounts: Mapped[list["Account"]] = relationship(back_populates="user")

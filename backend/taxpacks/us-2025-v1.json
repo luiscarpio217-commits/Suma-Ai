@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "tax_year": 2025,
+  "effective_from": "2025-01-01",
+  "scope": "General US calendar-year individual estimated payment dates only. Exceptions and disaster relief may apply. See the January exception in the source.",
+  "sources": {
+    "due_dates": "https://www.irs.gov/pub/irs-prior/f1040es--2025.pdf",
+    "edition": "2025 Form 1040-ES, page 3, payment schedule and footnote",
+    "sha256": "a6e94741c8fc559a668e3d73c5b2680132ad1f54d233782e2af7f2325905cfb7",
+    "periods": "https://www.irs.gov/faqs/estimated-tax/individuals/individuals-2"
+  },
+  "periods": [
+    {"first_month": 1, "last_month": 3, "due": "2025-04-15"},
+    {"first_month": 4, "last_month": 5, "due": "2025-06-16"},
+    {"first_month": 6, "last_month": 8, "due": "2025-09-15"},
+    {"first_month": 9, "last_month": 12, "due": "2026-01-15"}
+  ]
+}

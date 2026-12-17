@@ -28,7 +28,7 @@ def history(months: int = Query(12, ge=1, le=36), db: Session = Depends(get_db),
     return history_svc.prior_months(db, user, date.today(), limit=months)
 
 
-@router.get("/tax-card", response_model=TaxCardOut)
+@router.get("/tax-card", response_model=TaxCardOut | None)
 def tax_card(db: Session = Depends(get_db), user: User = Depends(verified_user)):
     """Next estimated-tax payment and the set-aside for the months it covers."""
     return tax_card_svc.tax_card(db, user, date.today())

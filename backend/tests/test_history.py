@@ -26,6 +26,7 @@ def test_nothing_logged_means_no_history(db, user):
 
 
 def test_from_first_entry_to_last_month_newest_first(db, user):
+    user.tax_set_aside_pct = 0.25  # explicit test input
     entry(db, user, date(2026, 6, 10), "100", code="4000", kind=TxnKind.money_in)
     entry(db, user, date(2026, 8, 3), "40")
     entry(db, user, date(2026, 9, 1), "999")  # this month: the board's job, not history's
@@ -36,6 +37,7 @@ def test_from_first_entry_to_last_month_newest_first(db, user):
 
 
 def test_each_month_matches_its_board(db, user):
+    user.tax_set_aside_pct = 0.25  # explicit test input
     entry(db, user, date(2026, 7, 5), "1000", code="4000", kind=TxnKind.money_in)
     entry(db, user, date(2026, 7, 6), "200")
     entry(db, user, date(2026, 7, 7), "150", code="6010", business=False)
