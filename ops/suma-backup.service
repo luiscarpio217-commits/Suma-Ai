@@ -1,0 +1,21 @@
+[Unit]
+Description=Suma encrypted SQLite and receipt snapshot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=suma
+Group=suma
+WorkingDirectory=/opt/suma/backend
+EnvironmentFile=/etc/suma/backup.env
+Environment=BACKUP_STAGING=/var/lib/suma-backup
+StateDirectory=suma-backup
+StateDirectoryMode=0700
+ExecStart=/opt/suma/venv/bin/python -m app.backup
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+TimeoutStartSec=130min

@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily recovery set for Suma
+
+[Timer]
+OnCalendar=*-*-* 04:00:00 UTC
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target
