@@ -47,3 +47,8 @@ Based on PR #9. From backend, python -m pytest -q -p no:cacheprovider passed 92 
 
 Branch feature/tax-safety, implementation 9e50091. PR pending at handoff.
 Based on PR #10. From backend, python -m pytest -q -p no:cacheprovider passed 94 cases with 5 warnings. Chromium 375 × 812 captures in docs/screenshots/calendar-*.png. Claude should compare federal 1040-ES payment tables and period sources with taxpacks. Louis should approve savings behavior before activation. Existing preferences are preserved. No deadline projection after the last supported payment.
+
+## Back up SQLite and receipt images with verified recovery sets
+
+Branch feature/backup-recovery, implementation 96d5d97. PR pending at handoff.
+Based on PR #11. From backend, python -m pytest -q -p no:cacheprovider passed 96 cases with 5 warnings. Synthetic restoration passed. Timer and service parsed in user-mode verification with local Python path substituted. No live upload, systemd activation or remote restore. Louis should select retention and encrypted off-host storage. Claude should review snapshot consistency and restore access controls.
