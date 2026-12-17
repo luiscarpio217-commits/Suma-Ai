@@ -52,3 +52,8 @@ Based on PR #10. From backend, python -m pytest -q -p no:cacheprovider passed 94
 
 Branch feature/backup-recovery, implementation 96d5d97. PR pending at handoff.
 Based on PR #11. From backend, python -m pytest -q -p no:cacheprovider passed 96 cases with 5 warnings. Synthetic restoration passed. Timer and service parsed in user-mode verification with local Python path substituted. No live upload, systemd activation or remote restore. Louis should select retention and encrypted off-host storage. Claude should review snapshot consistency and restore access controls.
+
+## Prepare isolated HTTPS service and redacted health reporting
+
+Branch feature/production-service, implementation 02c8806. PR pending at handoff.
+Based on PR #12. From backend, python -m pytest -q -p no:cacheprovider passed 99 cases with 3 warnings. User-mode unit syntax checked with local executable. Claude should inspect request redaction and domain restrictions. Production deployment, TLS renewal, nginx syntax on host, backup monitoring and live alert delivery still require Louis and approved infrastructure.
