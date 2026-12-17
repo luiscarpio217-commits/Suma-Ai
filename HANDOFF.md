@@ -32,3 +32,8 @@ Based on PR #6. From backend, python -m pytest -q -p no:cacheprovider passed 81 
 
 Branch feature/ledger-verification, implementation f4fd331. PR pending at handoff.
 Based on PR #7. From backend, python -m pytest -q -p no:cacheprovider passed 88 cases with 5 warnings. All seven new checks first failed. Claude should inspect exact account mirrors, snapshot consistency, linked rows and report guards. Full account scans target small beta books. Louis should review the reporting failure experience. Tax sources and estimate policy remain unresolved.
+
+## Provide private account downloads and exact annual CSV totals
+
+Branch feature/private-export, implementation 0bc1954. PR pending at handoff.
+Based on PR #8. From backend, python -m pytest -q -p no:cacheprovider passed 90 cases with 5 warnings. Six downloads passed in Chromium using synthetic books. See docs/screenshots/downloads-*.png. Claude should review private archive scope, decimal arithmetic and CSV treatment. Louis should confirm retention and legal copy. Tax mappings still need independent validation.
