@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from .database import Base, SessionLocal, engine
+from .database import require_current_schema, SessionLocal, engine
 from .routers import capture, dashboard, export, review, transactions
 from .seed import seed
 
@@ -28,7 +28,7 @@ app.include_router(export.router)
 
 @app.on_event("startup")
 def startup():
-    Base.metadata.create_all(bind=engine)
+    require_current_schema(engine)
     db = SessionLocal()
     try:
         seed(db)

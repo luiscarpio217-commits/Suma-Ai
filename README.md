@@ -14,9 +14,10 @@ your tax preparer can actually use.
 cd backend
 pip install -r requirements.txt
 cp ../.env.example .env
+alembic upgrade head
 uvicorn app.main:app --reload
 # open http://localhost:8000  — API docs at /docs
-pytest  # 7 ledger-invariant tests
+python -m pytest
 ```
 
 `ANTHROPIC_API_KEY` is optional — without it, capture falls back to a

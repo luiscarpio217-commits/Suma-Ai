@@ -1,0 +1,25 @@
+SQLite migration and recovery
+
+Run from backend with the application's virtual environment and configuration.
+Stop all writers first. Record the code revision and alembic current. Take a
+SQLite online backup with sqlite3.Connection.backup and copy the complete
+upload directory to the same protected recovery set. Verify the copy with
+PRAGMA integrity_check and PRAGMA foreign_key_check. Rehearse on an isolated
+copy before touching the original. Keep receipt paths private.
+
+Run alembic upgrade head, alembic current and alembic check. Revision 0001
+creates a fresh schema or compares existing SQLite tables with its frozen
+schema. It rejects incompatible layouts and orphan references. Never use stamp
+to skip validation. Verify account counts, journal totals, transaction links
+and receipt files against the copy before restarting the application.
+
+On failure, keep writers offline. Preserve the failed database and WAL files
+for diagnosis. Restore the verified backup and matching uploads into an empty
+directory, switch back to the matching application revision and configuration,
+verify integrity and balances again, then resume service. Baseline downgrade
+is intentionally blocked. This procedure does not schedule backups.
+
+For future revisions, run alembic revision --autogenerate -m "description"
+against a disposable upgraded database. Review generated operations manually,
+especially renames, drops and SQLite table rebuilds. Add populated upgrade
+tests before release. PostgreSQL adoption has not been tested.
