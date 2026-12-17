@@ -27,3 +27,8 @@ Based on PR #5. From backend, python -m pytest -q -p no:cacheprovider passed 78 
 
 Branch feature/confirmed-capture, implementation f9349ce. PR pending at handoff.
 Based on PR #6. From backend, python -m pytest -q -p no:cacheprovider passed 81 cases with 5 warnings. Playwright checked entry, direction correction prompt, confirmation and logout in Spanish and English at 375 × 812. See docs/screenshots/review-*.png. Synthetic email and AI responses. Live dictation, provider accuracy and mail still unverified. Claude should review check classification, text persistence and reversal integrity. Louis should review browser speech disclosure. Next reconcile ledger entries.
+
+## Reconcile financial reports with journal entries and reversals
+
+Branch feature/ledger-verification, implementation f4fd331. PR pending at handoff.
+Based on PR #7. From backend, python -m pytest -q -p no:cacheprovider passed 88 cases with 5 warnings. All seven new checks first failed. Claude should inspect exact account mirrors, snapshot consistency, linked rows and report guards. Full account scans target small beta books. Louis should review the reporting failure experience. Tax sources and estimate policy remain unresolved.

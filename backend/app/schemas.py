@@ -25,7 +25,7 @@ class TxnCreate(BaseModel):
     submission_id: UUID
     kind: TxnKind
     txn_date: date
-    amount: Decimal = Field(gt=0)
+    amount: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
     category_account_id: int
     counterparty: str = ""
     is_business: bool = False
@@ -37,7 +37,7 @@ class TxnCorrect(BaseModel):
     """Corrected values for a saved entry. The direction (in/out) can't change;
     method defaults to the original's."""
     txn_date: date
-    amount: Decimal = Field(gt=0)
+    amount: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
     category_account_id: int
     counterparty: str = ""
     is_business: bool = False
@@ -105,7 +105,7 @@ class ReviewItemOut(BaseModel):
 class ReviewConfirm(BaseModel):
     kind: TxnKind
     correct_direction: bool = Field(default=False, strict=True)
-    amount: Decimal = Field(gt=0)
+    amount: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
     txn_date: date
     category_account_id: int
     counterparty: str = ""

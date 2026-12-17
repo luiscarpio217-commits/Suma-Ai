@@ -21,3 +21,10 @@ def current_user(request: Request, db: Session = Depends(get_db)) -> User:
         if user:
             return user
     raise HTTPException(401)
+
+
+def verified_user(db: Session = Depends(get_db), user: User = Depends(current_user)):
+    from ..services.verify import verify
+    if not verify(db, user)["ok"]:
+        raise HTTPException(409, "Ledger verification failed")
+    return user
