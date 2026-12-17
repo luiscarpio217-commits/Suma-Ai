@@ -109,3 +109,11 @@ Branch `feature/signup-language`, implementation d8ae0af. [PR #17](https://githu
 From backend, `python -m pytest -q -p no:cacheprovider` passed 109 cases with three deprecation warnings. Chromium checked signup and password setup at 375 × 812 in both languages with simulated mail and a second device. See docs/screenshots/language-*.png and setup-*.png. All 106 locale keys match. The sample preview uses browser storage only.
 
 Claude should verify account-scoped updates, recovery behavior and Spanish copy. Louis retains merge approval. Live mail and phone verification remain before release. No production changes.
+
+## Private signup preview
+
+Branch `feature/demo-signup`, implementation 3b9a56d. [PR #18](https://github.com/luiscarpio217-commits/Suma-Ai/pull/18) builds on #17. Louis requested the new-user experience from the beginning. The preview now starts at /signup with English selected, a language choice, a synthetic address and an isolated demo inbox. Real password setup opens empty books. Start over signs out and rotates addresses. Temporary books reset on process restart. See demo/README.md.
+
+From backend, `python -m pytest -q -p no:cacheprovider` passed 109 tests with three warnings. Both JS syntax checks and `PORT=4197 node demo/check.cjs` passed. Repeated on preview port 3000 in English and Spanish, including browser isolation, zero entries, returning login and restart. See docs/screenshots/demo-*.png at 375 × 812.
+
+Claude should check inbox ownership, cache retirement, session rotation and localization. Louis retains merge authority. No production changes. Live SMTP and physical phone tests remain pending.
