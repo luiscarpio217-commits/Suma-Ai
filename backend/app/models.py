@@ -17,9 +17,9 @@ from datetime import date, datetime, timezone
 
 from sqlalchemy import (
     Boolean, Date, DateTime, Enum, Float, ForeignKey, Integer,
-    Numeric, String, Text, UniqueConstraint,
+    Numeric, String, Text, UniqueConstraint, select, func,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship, column_property
 
 from .database import Base
 
@@ -141,6 +141,15 @@ class Transaction(Base):
     status: Mapped[TxnStatus] = mapped_column(Enum(TxnStatus), default=TxnStatus.posted)
     voided_by_entry_id: Mapped[int | None] = mapped_column(ForeignKey("journal_entries.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    # Read the collected amount from the immutable liability line.
+    sales_tax = column_property(
+        select(func.coalesce(func.max(JournalLine.credit), 0))
+        .join(Account, JournalLine.account_id == Account.id)
+        .where(JournalLine.entry_id == entry_id, Account.user_id == user_id,
+               Account.code == "2100", Account.type == AccountType.liability)
+        .correlate_except(JournalLine, Account).scalar_subquery()
+    )
 
     category: Mapped["Account"] = relationship(foreign_keys=[category_account_id])
 

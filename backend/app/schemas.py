@@ -25,6 +25,7 @@ class TxnCreate(BaseModel):
     submission_id: UUID
     kind: TxnKind
     txn_date: date
+    sales_tax: Decimal = Field(default=Decimal("0"), ge=0, max_digits=12, decimal_places=2)
     amount: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
     category_account_id: int
     counterparty: str = ""
@@ -37,6 +38,7 @@ class TxnCorrect(BaseModel):
     """Corrected values for a saved entry. The direction (in/out) can't change;
     method defaults to the original's."""
     txn_date: date
+    sales_tax: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=2)
     amount: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
     category_account_id: int
     counterparty: str = ""
@@ -49,6 +51,7 @@ class TxnOut(BaseModel):
     kind: TxnKind
     txn_date: date
     amount: Decimal
+    sales_tax: Decimal
     counterparty: str
     category_account_id: int
     is_business: bool
@@ -105,6 +108,7 @@ class ReviewItemOut(BaseModel):
 class ReviewConfirm(BaseModel):
     kind: TxnKind
     correct_direction: bool = Field(default=False, strict=True)
+    sales_tax: Decimal = Field(default=Decimal("0"), ge=0, max_digits=12, decimal_places=2)
     amount: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
     txn_date: date
     category_account_id: int
@@ -128,5 +132,6 @@ class DashboardOut(BaseModel):
     money_in: float
     money_out: float
     net: float
+    sales_tax_collected: float
     business_profit: float
     tax_set_aside: float | None

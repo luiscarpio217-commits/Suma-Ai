@@ -36,6 +36,14 @@ def verify(db: Session, user: User):
         ),
         None,
     )
+    liability = next(
+        (
+            a.id
+            for a in accounts.values()
+            if a.code == "2100" and a.type == AccountType.liability
+        ),
+        None,
+    )
     receipts = {r.id for r in db.query(Receipt.id).filter_by(user_id=user.id)}
     entries = {
         e.id: e
@@ -56,7 +64,7 @@ def verify(db: Session, user: User):
             (line.account_id, line.debit, line.credit) for line in entry.lines
         )
         if (
-            len(entry.lines) != 2
+            len(entry.lines) not in (2, 3)
             or sum(line.debit - line.credit for line in entry.lines) != 0
         ):
             errors.add("balance")
@@ -88,7 +96,15 @@ def verify(db: Session, user: User):
             if incoming
             else (txn.category_account_id, cash)
         )
-        expected = Counter([(dr, txn.amount, 0), (cr, 0, txn.amount)])
+        expected = Counter([(dr, txn.amount, 0), (cr, 0, txn.amount - txn.sales_tax)])
+        if txn.sales_tax:
+            if (
+                not incoming
+                or not txn.is_business
+                or not 0 < txn.sales_tax < txn.amount
+            ):
+                errors.add("sales_tax")
+            expected[(liability, 0, txn.sales_tax)] += 1
         if (
             txn.amount <= 0
             or not entry
@@ -106,7 +122,7 @@ def verify(db: Session, user: User):
                 or reversal.reverses_id != txn.entry_id
                 or reversal.source != EntrySource.reversal
                 or lines[reversal.id]
-                != Counter([(dr, 0, txn.amount), (cr, txn.amount, 0)])
+                != Counter((account, c, d) for account, d, c in expected.elements())
             ):
                 errors.add("reversal")
         elif txn.voided_by_entry_id is not None:

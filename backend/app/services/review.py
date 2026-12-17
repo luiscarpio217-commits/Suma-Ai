@@ -86,7 +86,7 @@ def _claim(db: Session, user: User, receipt_id: int, status: ReceiptStatus) -> R
 def confirm_receipt(db: Session, user: User, receipt_id: int, *,
                     amount: Decimal, txn_date: date, category_account_id: int,
                     counterparty: str = "", is_business: bool = False,
-                    kind: TxnKind, correct_direction: bool = False, method: str = "cash") -> Transaction:
+                    kind: TxnKind, sales_tax: Decimal = Decimal("0"), correct_direction: bool = False, method: str = "cash") -> Transaction:
     """User confirmed the (possibly edited) draft — post it for real.
 
     A change to the suggested direction requires explicit acknowledgment.
@@ -100,7 +100,7 @@ def confirm_receipt(db: Session, user: User, receipt_id: int, *,
         if suggested and suggested != kind.value and not correct_direction:
             raise ValueError("Confirm the direction correction")
         return ledger.record_transaction(
-            db, user, kind=kind, txn_date=txn_date, amount=amount,
+            db, user, kind=kind, txn_date=txn_date, amount=amount, sales_tax=sales_tax,
             category_account_id=category_account_id, counterparty=counterparty,
             is_business=is_business, method=method, source=source, receipt=receipt,
         )

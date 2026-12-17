@@ -62,3 +62,8 @@ Based on PR #12. From backend, python -m pytest -q -p no:cacheprovider passed 99
 
 Branch feature/account-closure, implementation d4bef0f. PR pending at handoff.
 Based on PR #13. From backend, python -m pytest -q -p no:cacheprovider passed 100 cases with 3 warnings. Alembic upgrade and check passed. ES and EN mobile captures in docs/screenshots. Closure deletes credentials and revokes access, retaining the financial history and a request for review. Louis must approve retention and legal text before any real enrollment. Claude should review restoration and revocation handling.
+
+## Separate collected sales tax from business income
+
+Branch feature/sales-tax-liability, implementation 21180a2. PR pending at handoff.
+Based on PR #14. From backend, python -m pytest -q -p no:cacheprovider passed 105 cases with 3 warnings. Five new tests failed before implementation. Chromium covered confirmed income with user-entered tax in both languages at 375 × 812. Claude should inspect three-line postings, liability reversals, amount reconciliation and export consistency. Louis should confirm presentation. No rate inference or remittance.
