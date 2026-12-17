@@ -57,3 +57,8 @@ Based on PR #11. From backend, python -m pytest -q -p no:cacheprovider passed 96
 
 Branch feature/production-service, implementation 02c8806. PR pending at handoff.
 Based on PR #12. From backend, python -m pytest -q -p no:cacheprovider passed 99 cases with 3 warnings. User-mode unit syntax checked with local executable. Claude should inspect request redaction and domain restrictions. Production deployment, TLS renewal, nginx syntax on host, backup monitoring and live alert delivery still require Louis and approved infrastructure.
+
+## Revoke account access on closure and record deletion requests
+
+Branch feature/account-closure, implementation d4bef0f. PR pending at handoff.
+Based on PR #13. From backend, python -m pytest -q -p no:cacheprovider passed 100 cases with 3 warnings. Alembic upgrade and check passed. ES and EN mobile captures in docs/screenshots. Closure deletes credentials and revokes access, retaining the financial history and a request for review. Louis must approve retention and legal text before any real enrollment. Claude should review restoration and revocation handling.
