@@ -115,6 +115,18 @@
       <h2 data-i18n="history_title"></h2>
       <ul id="historyList" class="history-list"></ul>
     </section>
+    <details class="downloads">
+      <summary data-i18n="downloads"></summary>
+      <p data-i18n="download_hint"></p>
+      <label><span data-i18n="year"></span>
+        <input id="exportYear" type="number" min="1" max="9998" required />
+      </label>
+      <button class="btn btn-secondary" data-download="transactions.csv" data-i18n="download_transactions"></button>
+      <button class="btn btn-secondary" data-download="schedule-c.csv" data-i18n="download_summary"></button>
+      <p data-i18n="private_copy"></p>
+      <button class="btn btn-main" data-download="account.zip" data-i18n="download_all"></button>
+      <p id="downloadError" role="status"></p>
+    </details>
     <button class="account-link" id="logout" data-i18n="logout"></button>
   </main>
 

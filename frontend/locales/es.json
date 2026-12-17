@@ -70,5 +70,13 @@
   "dictate": "Dictar un movimiento",
   "voice_notice": "Su navegador puede enviar el audio a su servicio de voz. Revise el texto antes de enviarlo a Suma. ¿Desea continuar?",
   "voice_error": "No se pudo transcribir. Escriba el movimiento.",
-  "ai_notice": "Si usa la lectura con IA, Suma puede enviar su texto o foto a Anthropic. Revise y confirme antes de guardar."
+  "ai_notice": "Si usa la lectura con IA, Suma puede enviar su texto o foto a Anthropic. Revise y confirme antes de guardar.",
+  "downloads": "Descargar mis datos",
+  "download_hint": "Elija un año. El resumen es informativo. Pida a su preparador que revise las categorías y los importes antes de declarar.",
+  "year": "Año",
+  "download_transactions": "Movimientos del año (CSV)",
+  "download_summary": "Resumen del negocio (CSV)",
+  "private_copy": "La copia completa incluye todos los años, fotos y notas, incluso las descartadas. Guárdela en un lugar privado.",
+  "download_all": "Copia completa (ZIP)",
+  "download_failed": "No se pudo preparar la descarga. Revise sus datos antes de volver a intentarlo."
 }
