@@ -1,0 +1,14 @@
+{
+  "demo_label": "Demo privada · Solo datos ficticios",
+  "demo_restart": "Reiniciar",
+  "demo_create": "Cree su cuenta",
+  "demo_hint": "Le asignamos una dirección de prueba. Su invitación aparecerá aquí sin enviar un correo real.",
+  "demo_send": "Enviarme una invitación",
+  "demo_returning": "¿Ya tiene cuenta? Inicie sesión",
+  "demo_inbox": "Bandeja de prueba",
+  "demo_open": "Abrir invitación",
+  "demo_resend": "Enviar otro enlace",
+  "demo_check": "Revise su correo",
+  "demo_password": "Use una contraseña temporal de al menos 12 caracteres solo para esta prueba.",
+  "demo_expired": "El enlace no está disponible. Solicite otro."
+}
