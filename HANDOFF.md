@@ -17,3 +17,8 @@ authentication and isolation. Real users remain blocked by the audit findings.
 
 Branch feature/beta-accounts, implementation 53f49e5. PR pending at handoff.
 Based on PR #4. From backend, python -m pytest -q -p no:cacheprovider passed 75 cases with 5 warnings. Alembic upgrade and check passed. Chromium 375 × 812 screenshots in docs/screenshots. SMTP mocked. Louis must configure HTTPS and SMTP and verify delivery before beta. Claude should review authentication, legacy ownership and cross-user tests. Next address duplicate submissions.
+
+## Prevent duplicate form posts and concurrent receipt handling
+
+Branch feature/financial-retries, implementation c2b073d. PR pending at handoff.
+Based on PR #5. From backend, python -m pytest -q -p no:cacheprovider passed 78 cases with 5 warnings. All three new retry tests first failed against the prior code. Alembic upgrade and check passed. Claude should inspect transaction boundaries and key scope. Louis should review the required submission_id contract. Next require review for every AI capture.
