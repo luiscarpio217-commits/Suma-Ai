@@ -259,3 +259,8 @@ main { padding: 0 16px; max-width: 560px; margin: 0 auto; }
 #downloadError { color: var(--bad); }
 .tile-left.wide { grid-column: 1 / -1; }
 .tile-taxes[hidden] { display: none; }
+
+footer { margin: 0 auto; max-width: 560px; padding: 0 20px 24px; }
+#privacy h3 { font-size: 1rem; margin-top: 12px; }
+#closePassword { display: block; width: 100%; padding: 12px; margin-top: 6px; }
+#closeForm button, #closeStatus { color: var(--bad); }

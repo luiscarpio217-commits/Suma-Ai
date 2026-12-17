@@ -632,3 +632,21 @@ document.querySelectorAll("[data-download]").forEach(button => {
     }
   };
 });
+
+$("#closeForm").onsubmit = async event => {
+  event.preventDefault();
+  if (!confirm(strings.close_confirm)) return;
+  const password = $("#closePassword");
+  try {
+    await api("/api/auth/close", {
+      method: "POST", body: JSON.stringify({ password: password.value }),
+    });
+    $("#books").hidden = true;
+    alert(strings.closed);
+    location.reload();
+  } catch (err) {
+    $("#closeStatus").textContent = err.status === 429 ? strings.wait : strings.close_failed;
+  } finally {
+    password.value = "";
+  }
+};

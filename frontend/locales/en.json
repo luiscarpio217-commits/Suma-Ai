@@ -78,5 +78,19 @@
   "download_summary": "Business summary (CSV)",
   "private_copy": "The full copy includes all years, photos and notes, including discarded items. Keep it private.",
   "download_all": "Full copy (ZIP)",
-  "download_failed": "Couldn’t prepare the download. Check your data before trying again."
+  "download_failed": "Couldn’t prepare the download. Check your data before trying again.",
+  "close_account": "Close my account",
+  "close_warning": "Download a copy before closing. You’ll lose access on every device. We’ll review your deletion request. Transactions, photos and backups won’t be erased immediately.",
+  "close_submit": "Close and request deletion",
+  "close_confirm": "Close your account and lose access now?",
+  "close_failed": "Couldn’t close the account. Check your password and try again.",
+  "closed": "Your account is closed and your request is recorded.",
+  "privacy": "Privacy and beta terms",
+  "terms_title": "Free private beta",
+  "terms_body": "IronFrost Intelligence LLC offers Suma by invitation for self-employed people in the United States. Only submit information you have permission to share. Protect your sign-in, check every entry and keep your own copies.",
+  "terms_tax": "Suma organizes records. It does not give tax advice, decide deductibility, prepare returns or file them. Review reports and applicable dates with your preparer.",
+  "privacy_title": "How we use your data",
+  "privacy_records": "We store your email, protected sign-in information, transactions, photos, text and suggestions to manage your account and reports. We use a session cookie and save your language on your device.",
+  "privacy_processing": "Our email provider handles access links. Google Fonts receives browser requests. When AI is enabled, we send photos and text to Anthropic for suggestions. Your browser’s speech service may process audio. Use manual money-in or money-out entry to avoid sending documents or audio for processing.",
+  "privacy_retention": "We retain corrections and discarded records, including photos. You can download your data and request deletion when closing your account. Closing ends access. Data and backups remain pending review. No deletion deadline has been set."
 }
