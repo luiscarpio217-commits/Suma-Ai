@@ -17,6 +17,7 @@ from app.models import (
     Receipt, ReceiptStatus, Transaction, TxnStatus,
 )
 from app.services import review
+from app.models import TxnKind
 
 
 def cat(db, user, code):
@@ -60,7 +61,7 @@ def test_draft_survives_corrupt_extraction(db, user):
 def test_confirm_posts_balanced_txn_and_marks_receipt_posted(db, user):
     r = make_receipt(db, user, extracted={"merchant": "Home Depot", "amount": 84.5})
     txn = review.confirm_receipt(
-        db, user, r.id, amount=Decimal("84.50"), txn_date=date(2026, 7, 20),
+        db, user, r.id, kind=TxnKind.money_out, amount=Decimal("84.50"), txn_date=date(2026, 7, 20),
         category_account_id=cat(db, user, "5022").id,
         counterparty="Home Depot", is_business=True)
     assert txn.status == TxnStatus.posted
@@ -72,11 +73,11 @@ def test_confirm_posts_balanced_txn_and_marks_receipt_posted(db, user):
 
 def test_confirm_or_reject_twice_is_refused(db, user):
     r = make_receipt(db, user)
-    review.confirm_receipt(db, user, r.id, amount=Decimal("10.00"),
+    review.confirm_receipt(db, user, r.id, kind=TxnKind.money_out, amount=Decimal("10.00"),
                            txn_date=date.today(),
                            category_account_id=cat(db, user, "6010").id)
     with pytest.raises(review.AlreadyHandled):
-        review.confirm_receipt(db, user, r.id, amount=Decimal("10.00"),
+        review.confirm_receipt(db, user, r.id, kind=TxnKind.money_out, amount=Decimal("10.00"),
                                txn_date=date.today(),
                                category_account_id=cat(db, user, "6010").id)
     with pytest.raises(review.AlreadyHandled):
@@ -97,7 +98,7 @@ def test_reject_posts_nothing(db, user):
 def test_failed_confirm_leaves_receipt_in_queue(db, user):
     r = make_receipt(db, user)
     with pytest.raises(ValueError):
-        review.confirm_receipt(db, user, r.id, amount=Decimal("10.00"),
+        review.confirm_receipt(db, user, r.id, kind=TxnKind.money_out, amount=Decimal("10.00"),
                                txn_date=date.today(),
                                # income category — money_out must refuse it
                                category_account_id=cat(db, user, "4000").id)

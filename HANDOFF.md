@@ -22,3 +22,8 @@ Based on PR #4. From backend, python -m pytest -q -p no:cacheprovider passed 75 
 
 Branch feature/financial-retries, implementation c2b073d. PR pending at handoff.
 Based on PR #5. From backend, python -m pytest -q -p no:cacheprovider passed 78 cases with 5 warnings. All three new retry tests first failed against the prior code. Alembic upgrade and check passed. Claude should inspect transaction boundaries and key scope. Louis should review the required submission_id contract. Next require review for every AI capture.
+
+## Require explicit direction and human review for all captures
+
+Branch feature/confirmed-capture, implementation f9349ce. PR pending at handoff.
+Based on PR #6. From backend, python -m pytest -q -p no:cacheprovider passed 81 cases with 5 warnings. Playwright checked entry, direction correction prompt, confirmation and logout in Spanish and English at 375 × 812. See docs/screenshots/review-*.png. Synthetic email and AI responses. Live dictation, provider accuracy and mail still unverified. Claude should review check classification, text persistence and reversal integrity. Louis should review browser speech disclosure. Next reconcile ledger entries.

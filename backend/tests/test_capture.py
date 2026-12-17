@@ -1,6 +1,5 @@
-"""Receipt photos from the PWA: what the server accepts, where it lands, and
-the confidence gate (invariant #4) end to end — a sure read posts itself, an
-unsure one waits for the user, and nothing is ever guessed silently."""
+"""Every extraction requires explicit user confirmation."""
+
 import struct
 import zlib
 from decimal import Decimal
@@ -18,11 +17,19 @@ def png_bytes(size=8):
     rows = b"".join(b"\x00" + b"\xf0\xa2\x27" * size for _ in range(size))
 
     def chunk(tag, data):
-        return (struct.pack(">I", len(data)) + tag + data
-                + struct.pack(">I", zlib.crc32(tag + data)))
-    return (b"\x89PNG\r\n\x1a\n"
-            + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0))
-            + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+        return (
+            struct.pack(">I", len(data))
+            + tag
+            + data
+            + struct.pack(">I", zlib.crc32(tag + data))
+        )
+
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress(rows))
+        + chunk(b"IEND", b"")
+    )
 
 
 JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 64
@@ -70,11 +77,14 @@ def test_saved_extension_comes_from_the_bytes_not_the_name(client, uploads):
     assert sorted(p.suffix for p in uploads.iterdir()) == [".jpg", ".png"]
 
 
-@pytest.mark.parametrize("data", [
-    b"<html><script>alert(1)</script></html>",
-    b"GIF89a" + b"\x00" * 32,      # a real image, but not one we accept
-    b"",
-])
+@pytest.mark.parametrize(
+    "data",
+    [
+        b"<html><script>alert(1)</script></html>",
+        b"GIF89a" + b"\x00" * 32,  # a real image, but not one we accept
+        b"",
+    ],
+)
 def test_anything_but_a_jpeg_or_png_is_refused(client, db, uploads, data):
     assert send(client, data).status_code == 415
     assert db.query(Receipt).count() == 0
@@ -88,27 +98,81 @@ def test_oversized_photo_is_refused(client, db, uploads, monkeypatch):
     assert list(uploads.iterdir()) == []
 
 
-@pytest.mark.parametrize("confidence, code, posts_itself", [
-    (0.97, "5022", True),
-    (0.85, "5022", True),     # the gate is ">=": exactly 0.85 is sure enough
-    (0.849, "5022", False),
-    (0.97, "9999", False),    # sure, but of a category that doesn't exist
-])
-def test_confidence_gate(client, db, uploads, monkeypatch, confidence, code, posts_itself):
-    monkeypatch.setattr(categorize, "extract_from_receipt", lambda *a, **k: {
-        "merchant": "Home Depot", "amount": 84.5, "date": "2026-07-20",
-        "category_code": code, "is_business": True, "confidence": confidence,
-        "note": "Materiales de trabajo.", "ok": True})
+@pytest.mark.parametrize(
+    "confidence, code",
+    [
+        (0.97, "5022"),
+        (0.85, "5022"),
+        (0.849, "5022"),
+        (0.97, "9999"),  # sure, but of a category that doesn't exist
+    ],
+)
+def test_confidence_gate(client, db, uploads, monkeypatch, confidence, code):
+    monkeypatch.setattr(
+        categorize,
+        "extract_from_receipt",
+        lambda *a, **k: {
+            "merchant": "Home Depot",
+            "amount": 84.5,
+            "date": "2026-07-20",
+            "category_code": code,
+            "is_business": True,
+            "confidence": confidence,
+            "note": "Materiales de trabajo.",
+            "ok": True,
+        },
+    )
     body = send(client, JPEG).json()
     receipt = db.get(Receipt, body["receipt_id"])
 
-    assert body["auto_posted"] is posts_itself
+    assert body["auto_posted"] is False
     assert body["merchant"] == "Home Depot" and body["amount"] == 84.5
-    if posts_itself:
-        txn = db.get(Transaction, body["transaction_id"])
-        assert txn.receipt_id == receipt.id and Decimal(txn.amount) == Decimal("84.50")
-        assert receipt.status == ReceiptStatus.auto_posted
-    else:
-        assert db.query(Transaction).count() == 0
-        assert receipt.status == ReceiptStatus.needs_review
+    assert db.query(Transaction).count() == 0
+    assert receipt.status == ReceiptStatus.needs_review
     assert ledger_balances(db)
+
+
+@pytest.mark.parametrize("source", ["voice", "text"])
+def test_text_survives_closing_sheet(client, uploads, source):
+    result = client.post(
+        "/api/capture/text", json={"text": "Recibí un cheque", "source": source}
+    ).json()
+    (row,) = client.get("/api/review").json()
+    assert row["receipt_id"] == result["receipt_id"]
+    assert row["source"] == source and not row["has_image"]
+    assert row["draft"]["transcript"] == "Recibí un cheque"
+
+
+def test_incoming_check_requires_explicit_correction(client, db, uploads, monkeypatch):
+    monkeypatch.setattr(
+        categorize,
+        "extract_from_receipt",
+        lambda *args: dict(
+            ok=True,
+            kind="money_in",
+            confidence=0.99,
+            merchant="Cliente",
+            amount=50,
+            date=None,
+            category_code="4000",
+            is_business=True,
+            note="",
+        ),
+    )
+    categories = client.get("/api/categories").json()
+    ids = {c["code"]: c["id"] for c in categories}
+    for correct in [False, True]:
+        rid = send(client, JPEG).json()["receipt_id"]
+        path = f"/api/review/{rid}/confirm"
+        body = dict(amount="50", txn_date="2026-03-01", category_account_id=ids["5009"])
+        assert client.post(path, json=body).status_code == 422
+        body["kind"] = "money_out"
+        assert client.post(path, json=body).status_code == 400
+        assert db.get(Receipt, rid).status == ReceiptStatus.needs_review
+        if correct:
+            body["correct_direction"] = True
+        else:
+            body.update(kind="money_in", category_account_id=ids["4000"])
+        result = client.post(path, json=body)
+        assert result.status_code == 200 and result.json()["kind"] == body["kind"]
+        assert ledger_balances(db)
