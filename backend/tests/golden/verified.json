@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "entries": 3,
+  "transactions": 2,
+  "reversals": 1,
+  "debits": "125.33",
+  "credits": "125.33",
+  "cash_change": "100.01",
+  "errors": []
+}

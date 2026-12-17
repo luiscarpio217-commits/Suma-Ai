@@ -64,6 +64,8 @@ def record_transaction(db: Session, user: User, *, kind: TxnKind, txn_date: date
     caller — so several ledger steps can land together or not at all."""
     if amount <= 0:
         raise ValueError("amount must be positive")
+    if amount >= Decimal("10000000000") or amount != Decimal(amount).quantize(TWO):
+        raise ValueError("amount must fit the ledger in whole cents")
     amount = Decimal(amount).quantize(TWO)
     cash = _cash_account(db, user.id)
     category = db.get(Account, category_account_id)
