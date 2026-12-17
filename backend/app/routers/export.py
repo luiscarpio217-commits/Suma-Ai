@@ -7,9 +7,9 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import User
 from ..services import export as export_svc
-from .deps import current_user, require_key
+from .deps import current_user
 
-router = APIRouter(prefix="/api/export", dependencies=[Depends(require_key)])
+router = APIRouter(prefix="/api/export", dependencies=[Depends(current_user)])
 
 
 @router.get("/schedule-c.csv", response_class=PlainTextResponse)

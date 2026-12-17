@@ -1,10 +1,7 @@
-/* Suma PWA — vanilla JS, no build step.
-   Talks to the FastAPI backend at the same origin (/api/...).
-   Dev note: the API key here is the local dev key; real auth is a Phase 2 task. */
-
-const API_KEY = "change-me-local-dev-key";
-const HEADERS = { "X-API-Key": API_KEY, "Content-Type": "application/json" };
-
+/* Same-origin API. Only the browser handles the HttpOnly session cookie. */
+const HEADERS = { "X-Suma": "1", "Content-Type": "application/json" };
+let accessToken = new URLSearchParams(location.hash.slice(1)).get("access");
+if (accessToken) history.replaceState(null, "", location.pathname);
 let locale = localStorage.getItem("suma_locale") || "es";
 let strings = {};
 let categories = [];
@@ -41,8 +38,12 @@ async function loadLocale() {
 /* ---------- data ---------- */
 async function api(path, opts = {}) {
   const res = await fetch(path, { headers: HEADERS, ...opts });
+  if (res.status === 401 && !path.startsWith("/api/auth/")) {
+    $("#books").hidden = true;
+    location.reload();
+  }
   if (!res.ok) {
-    const err = new Error(await res.text());
+    const err = new Error("Request failed");
     err.status = res.status;
     throw err;
   }
@@ -239,9 +240,9 @@ async function discardReceipt(id) {
 }
 
 async function loadReviewThumb(id, img) {
-  // <img src> can't send the API key header, so fetch the photo ourselves.
+
   try {
-    const res = await fetch(`/api/review/${id}/image`, { headers: { "X-API-Key": API_KEY } });
+    const res = await fetch(`/api/review/${id}/image`, { headers: { "X-Suma": "1" } });
     if (!res.ok) return;
     const url = URL.createObjectURL(await res.blob());
     reviewImageUrls.push(url);
@@ -484,7 +485,7 @@ $("#photoInput").addEventListener("change", async (e) => {
     const form = new FormData();
     form.append("file", photo, photo === file ? file.name : "receipt.jpg");
     const r = await api("/api/capture/photo", {
-      method: "POST", body: form, headers: { "X-API-Key": API_KEY },
+      method: "POST", body: form, headers: { "X-Suma": "1" },
     });
     if (r.auto_posted) {
       setStatus(`✓ ${strings.captured_auto} — ${r.note || ""}`);
@@ -509,19 +510,68 @@ $("#langToggle").onclick = async () => {
   locale = locale === "es" ? "en" : "es";
   localStorage.setItem("suma_locale", locale);
   await loadLocale();
-  await refreshAll();  // lists hold translated labels and month names
+  if (!$("#books").hidden) await refreshAll();
+  $("#authStatus").textContent = "";
 };
 
-/* ---------- boot ---------- */
-(async function init() {
-  await loadLocale();
+/* ---------- beta access ---------- */
+function showAccess() {
+  $("#books").hidden = true;
+  $("#access").hidden = false;
+  $("#emailLabel").hidden = $("#email").disabled = Boolean(accessToken);
+  $("#passwordHint").hidden = $("#backLogin").hidden = !accessToken;
+  $("#forgot").hidden = $("#invite").hidden = Boolean(accessToken);
+  $("#password").autocomplete = accessToken ? "new-password" : "current-password";
+  $("#accessTitle").dataset.i18n = accessToken ? "set_password" : "welcome";
+  $("#login").dataset.i18n = accessToken ? "password_save" : "login";
+}
+
+async function authenticate(action) {
+  const email = $("#email");
+  if (!accessToken && !email.reportValidity()) return;
+  const body = { locale };
+  if (accessToken) body.token = accessToken;
+  else body.email = email.value.trim();
+  if (action !== "link") body.password = $("#password").value;
+  const buttons = $("#signIn").querySelectorAll("button");
+  buttons.forEach(b => b.disabled = true);
+  $("#authStatus").textContent = "";
   try {
+    await api("/api/auth/" + action, { method: "POST", body: JSON.stringify(body) });
+    if (action === "link") $("#authStatus").textContent = strings.link_sent;
+    else location.reload();
+  } catch (error) {
+    $("#authStatus").textContent = error.status === 429 ? strings.wait : strings.login_error;
+  } finally {
+    buttons.forEach(b => b.disabled = false);
+  }
+}
+
+$("#signIn").onsubmit = e => {
+  e.preventDefault();
+  authenticate(accessToken ? "set-password" : "login");
+};
+$("#forgot").onclick = $("#invite").onclick = () => authenticate("link");
+$("#backLogin").onclick = () => location.reload();
+$("#logout").onclick = async () => {
+  try {
+    await api("/api/auth/logout", { method: "POST" });
+    location.reload();
+  } catch { alert(strings.error); }
+};
+
+(async function init() {
+  showAccess();
+  await loadLocale();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if (accessToken) return;
+  try {
+    await api("/api/auth/me");
+    $("#access").hidden = true;
+    $("#books").hidden = false;
     await loadCategories();
     await refreshAll();
   } catch (err) {
-    console.error("API unreachable — is the backend running?", err);
-  }
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    if (err.status !== 401) alert(strings.error);
   }
 })();

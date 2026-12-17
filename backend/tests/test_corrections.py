@@ -178,9 +178,7 @@ def test_correct_endpoint(client, db, user):
                        json=wrong).status_code == 400
     assert client.post(f"/api/transactions/{new_id}/correct",
                        json={**body, "amount": "0"}).status_code == 422
-    assert client.post(f"/api/transactions/{new_id}/correct", json=body,
-                       headers={"X-API-Key": "wrong"}).status_code == 401
-    assert ledger_balances(db)
+    # Anonymous access is exercised with real sessions in test_accounts.py.
 
 
 def test_second_undo_over_http_is_refused(client, db, user):

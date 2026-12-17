@@ -44,7 +44,7 @@ frontend/  vanilla-JS PWA, no build step, served by FastAPI static mount
 ```bash
 cd backend
 pip install -r requirements.txt
-cp ../.env.example .env        # set SUMA_API_KEY; ANTHROPIC_API_KEY optional
+cp ../.env.example .env        # configure private beta email access as in README.md
 alembic upgrade head
 uvicorn app.main:app --reload  # serves API + PWA at http://localhost:8000
 pytest                          # ledger invariant tests must stay green
