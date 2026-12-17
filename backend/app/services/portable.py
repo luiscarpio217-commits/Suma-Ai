@@ -6,7 +6,15 @@ from tempfile import SpooledTemporaryFile
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from ..config import settings
-from ..models import Account, Identity, JournalEntry, JournalLine, Receipt, Transaction
+from ..models import (
+    ExtractionUsage,
+    Account,
+    Identity,
+    JournalEntry,
+    JournalLine,
+    Receipt,
+    Transaction,
+)
 
 
 def image_path(receipt):
@@ -37,6 +45,9 @@ def account_copy(db, user):
         "email": identity.email if identity else None,
         "receipts": [],
     }
+    data["extraction_usage"] = [
+        row(r) for r in db.query(ExtractionUsage).filter_by(user_id=user.id)
+    ]
     for model in (Transaction, Account, JournalEntry):
         records = db.query(model).filter_by(user_id=user.id).order_by(model.id)
         data[model.__tablename__] = [row(r) for r in records]

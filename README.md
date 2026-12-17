@@ -49,3 +49,12 @@ Test delivery with an authorized mailbox before onboarding. Mail is sent as
 a background task without a durable retry queue. Unconfigured mail logs a
 generic failure and cannot complete registration. Review the audit blockers
 before accepting any real financial data.
+
+## AI cost control
+
+EXTRACTION_DAILY_LIMIT defaults to 0. A positive allowance and configured
+provider are both required for external extraction. Every attempted call,
+including timeouts, reserves a slot per user and UTC day. Photos, voice
+transcripts and typed notes share the same allowance. When unavailable,
+captures still enter manual review. This limits provider requests only.
+Set separate storage limits and monitor actual provider usage before beta.
