@@ -1,0 +1,14 @@
+{
+  "demo_label": "Private demo · Sample data only",
+  "demo_restart": "Start over",
+  "demo_create": "Create your account",
+  "demo_hint": "We’ve provided a demo address. Your invitation will appear here, without sending real email.",
+  "demo_send": "Send me an invitation",
+  "demo_returning": "Already have an account? Sign in",
+  "demo_inbox": "Demo inbox",
+  "demo_open": "Open invitation",
+  "demo_resend": "Send another link",
+  "demo_check": "Check your email",
+  "demo_password": "Use a temporary password just for this demo. Choose at least 12 characters.",
+  "demo_expired": "This link is unavailable. Please request another one."
+}

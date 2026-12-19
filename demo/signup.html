@@ -1,0 +1,16 @@
+<form id="join" hidden>
+  <label><span data-i18n="mail_label"></span>
+    <input id="demoEmail" type="email" autocomplete="off" readonly />
+  </label>
+  <p data-i18n="demo_hint"></p>
+  <button id="sendInvite" class="btn btn-main" disabled data-i18n="demo_send"></button>
+  <button type="button" class="account-link" id="returning" data-i18n="demo_returning"></button>
+</form>
+<section id="inbox" hidden aria-live="polite">
+  <h2 data-i18n="demo_inbox"></h2>
+  <p id="recipient"></p>
+  <p data-i18n="mail_intro"></p>
+  <button id="openInvite" class="btn btn-main" data-i18n="demo_open"></button>
+  <button id="resend" class="account-link" data-i18n="demo_resend"></button>
+</section>
+<p id="demoStatus" role="status"></p>
