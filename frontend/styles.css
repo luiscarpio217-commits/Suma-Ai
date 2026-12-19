@@ -264,3 +264,8 @@ footer { margin: 0 auto; max-width: 560px; padding: 0 20px 24px; }
 #privacy h3 { font-size: 1rem; margin-top: 12px; }
 #closePassword { display: block; width: 100%; padding: 12px; margin-top: 6px; }
 #closeForm button, #closeStatus { color: var(--bad); }
+button.tile { color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+button.tile .tile-label::after { content: " ›"; color: var(--main-ink); }
+#detailsList { overflow-y: auto; max-height: 55dvh; overflow-wrap: anywhere; }
+#detailsList .txn { grid-template-columns: minmax(0, 1fr) minmax(0, auto); }
+.tile-num { min-width: 0; max-width: 100%; }

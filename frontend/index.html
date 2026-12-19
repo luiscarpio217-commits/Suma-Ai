@@ -44,18 +44,18 @@
     <section class="cuenta" aria-label="Resumen del mes">
       <p class="cuenta-month" id="monthLabel"></p>
       <div class="cuenta-grid">
-        <div class="tile tile-in">
+        <button type="button" class="tile tile-in">
           <span class="tile-label" data-i18n="in"></span>
           <span class="tile-num" id="numIn">—</span>
-        </div>
-        <div class="tile tile-out">
+        </button>
+        <button type="button" class="tile tile-out">
           <span class="tile-label" data-i18n="out"></span>
           <span class="tile-num" id="numOut">—</span>
-        </div>
-        <div class="tile tile-left">
+        </button>
+        <button type="button" class="tile tile-left">
           <span class="tile-label" data-i18n="left"></span>
           <span class="tile-num" id="numLeft">—</span>
-        </div>
+        </button>
         <div class="tile tile-taxes" hidden>
           <span class="tile-label" data-i18n="set_aside"></span>
           <span class="tile-num" id="numTaxes">—</span>
@@ -149,6 +149,14 @@
   </nav>
   </div>
 
+  <dialog id="monthDetails" class="sheet" aria-labelledby="detailsTitle">
+    <form method="dialog">
+      <h3 id="detailsTitle"></h3>
+      <p id="detailsHint" class="review-hint"></p>
+      <ul id="detailsList" class="txn-list"></ul>
+      <button class="btn btn-main" data-i18n="close_details"></button>
+    </form>
+  </dialog>
   <!-- Add transaction sheet -->
   <dialog id="txnSheet" class="sheet">
     <form id="txnForm" method="dialog">
