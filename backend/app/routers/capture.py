@@ -93,7 +93,7 @@ def capture_text(
     )
     accounts = db.query(Account).filter_by(user_id=user.id).all()
     extraction = (
-        categorize.extract_from_text(body.text, accounts, body.locale)
+        categorize.extract_from_text(body.text, accounts, body.locale or user.locale)
         if budget.reserve(db, user.id)
         else {}
     )

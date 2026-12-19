@@ -32,6 +32,8 @@ See **CLAUDE.md** for architecture, invariants, and the roadmap.
 
 ## Private beta access
 
+English is the default for new accounts. Choose English or Español before requesting an invitation link. The email and password screen use that choice. The signed-in language switch saves the preference across devices.
+
 Use SQLite 3.35+ and a single HTTPS origin. Set BETA_EMAILS to the approved
 comma-separated addresses. Configure PUBLIC_URL with the canonical HTTPS
 origin and the SMTP_HOST, SMTP_PORT (implicit TLS), SMTP_USER, SMTP_PASSWORD

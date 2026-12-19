@@ -101,3 +101,11 @@ Based on PR #14. From backend, python -m pytest -q -p no:cacheprovider passed 10
 
 Branch feature/dashboard-details, implementation 8da4bfb. [PR #16](https://github.com/luiscarpio217-commits/Suma-Ai/pull/16) open for review.
 Based on PR #15. From backend, python -m pytest -q -p no:cacheprovider passed 106 cases with 3 warnings. PORT=4183 node ../../review.cjs checked Spanish and English at 375 × 812 with synthetic registration, sales tax, review, six downloads, exact details and logout. See docs/screenshots/details-*.png. Claude should verify month boundaries and sales-tax-adjusted amounts. Louis should review the updated vehicle label and disabled default savings estimate.
+
+## Signup language
+
+Branch `feature/signup-language`, implementation d8ae0af. [PR #17](https://github.com/luiscarpio217-commits/Suma-Ai/pull/17) is open against #16. Louis requested English by default and a choice at signup. Existing accounts retain their language unless the user chooses another one. No schema migration.
+
+From backend, `python -m pytest -q -p no:cacheprovider` passed 109 cases with three deprecation warnings. Chromium checked signup and password setup at 375 × 812 in both languages with simulated mail and a second device. See docs/screenshots/language-*.png and setup-*.png. All 106 locale keys match. The sample preview uses browser storage only.
+
+Claude should verify account-scoped updates, recovery behavior and Spanish copy. Louis retains merge approval. Live mail and phone verification remain before release. No production changes.
